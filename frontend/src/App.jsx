@@ -1,0 +1,81 @@
+import { useState } from 'react'
+import { identifyText, newSessionId, sendFeedback } from './api.js'
+import DishInput from './components/DishInput.jsx'
+import ResultCard from './components/ResultCard.jsx'
+import ClarifyPanel from './components/ClarifyPanel.jsx'
+import FallbackPanel from './components/FallbackPanel.jsx'
+import ConfirmedPanel from './components/ConfirmedPanel.jsx'
+
+// Screens follow the backend `outcome` field:
+// input → result | clarify | fallback; result → confirmed | clarify | fallback
+export default function App() {
+  const [sessionId, setSessionId] = useState(newSessionId)
+  const [response, setResponse] = useState(null)
+  const [lastResult, setLastResult] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
+
+  async function run(action) {
+    setLoading(true)
+    setError(null)
+    try {
+      const body = await action()
+      if (body.outcome === 'result') setLastResult(body)
+      setResponse(body)
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const lookUp = (text) => run(() => identifyText(sessionId, text))
+  const accept = () => run(() => sendFeedback(sessionId, lastResult.result_id, 'accept'))
+  const reject = () => run(() => sendFeedback(sessionId, lastResult.result_id, 'reject'))
+
+  function startOver() {
+    setSessionId(newSessionId())
+    setResponse(null)
+    setLastResult(null)
+    setError(null)
+  }
+
+  const outcome = response?.outcome
+
+  return (
+    <div className="app">
+      <header className="app-header">
+        <h1>Venu</h1>
+        <p className="tagline">Know what you're ordering.</p>
+      </header>
+
+      <main>
+        {!response && <DishInput onSubmit={lookUp} loading={loading} />}
+
+        {outcome === 'result' && (
+          <ResultCard result={response} onAccept={accept} onReject={reject} loading={loading} />
+        )}
+
+        {outcome === 'clarify' && (
+          <ClarifyPanel clarify={response} onSubmit={lookUp} onGiveUp={startOver} loading={loading} />
+        )}
+
+        {outcome === 'fallback' && <FallbackPanel message={response.message} onStartOver={startOver} />}
+
+        {outcome === 'confirmed' && (
+          <ConfirmedPanel result={lastResult} confirmed={response} onStartOver={startOver} />
+        )}
+
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+      </main>
+
+      <footer className="app-footer">
+        Venu only gives advice. It never orders for you.
+      </footer>
+    </div>
+  )
+}

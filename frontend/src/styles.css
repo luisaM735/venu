@@ -1,0 +1,150 @@
+:root {
+  --bg: #faf6f1;
+  --surface: #ffffff;
+  --text: #2b2420;
+  --muted: #6f655d;
+  --border: #e6ddd3;
+  --accent: #b4472b;
+  --accent-text: #ffffff;
+  --likely-bg: #fff2d6;
+  --likely-text: #7a5200;
+  --guess-bg: #fde4dc;
+  --guess-text: #8a2f16;
+  --confirmed-bg: #ddf1e2;
+  --confirmed-text: #1d5e2d;
+  --disclaimer-bg: #f1ece6;
+  --radius: 14px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1917;
+    --surface: #292420;
+    --text: #f3ece6;
+    --muted: #b3a89e;
+    --border: #3d3631;
+    --accent: #e0754f;
+    --accent-text: #1c1917;
+    --likely-bg: #4a3a12;
+    --likely-text: #ffd98a;
+    --guess-bg: #4f2418;
+    --guess-text: #ffb59e;
+    --confirmed-bg: #1f3d27;
+    --confirmed-text: #a7e3b5;
+    --disclaimer-bg: #342e29;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; background: var(--bg); }
+
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header h1 { margin: 8px 0 0; font-size: 2rem; color: var(--accent); }
+.tagline { margin: 0 0 16px; color: var(--muted); }
+
+main { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.card h2 { margin: 8px 0 4px; font-size: 1.5rem; }
+
+.dish-input { display: flex; flex-direction: column; gap: 10px; }
+.dish-input label { font-weight: 600; }
+.dish-input input {
+  font-size: 1.1rem;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+}
+.hint { margin: 0; font-size: 0.85rem; color: var(--muted); }
+
+.btn {
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  min-height: 44px;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn.primary { background: var(--accent); color: var(--accent-text); }
+.btn.secondary { background: transparent; color: var(--text); border-color: var(--border); }
+.btn.link { background: none; color: var(--muted); text-decoration: underline; align-self: center; }
+
+.badge {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.badge-likely_match { background: var(--likely-bg); color: var(--likely-text); }
+.badge-best_guess { background: var(--guess-bg); color: var(--guess-text); }
+.badge-confirmed_by_you { background: var(--confirmed-bg); color: var(--confirmed-text); }
+
+.confidence { margin: 0 0 12px; color: var(--muted); font-size: 0.9rem; }
+
+.dish-photo { margin: 0 0 12px; }
+.dish-photo img { width: 100%; border-radius: 10px; display: block; }
+.dish-photo figcaption { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+.dish-photo.placeholder {
+  height: 140px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+}
+
+.origin {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.description p { margin: 4px 0 12px; }
+
+.disclaimer {
+  background: var(--disclaimer-bg);
+  border-left: 4px solid var(--accent);
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+
+.sources { margin-bottom: 16px; font-size: 0.9rem; }
+.sources summary { cursor: pointer; color: var(--muted); }
+.sources a { color: var(--accent); }
+
+.actions { display: flex; flex-direction: column; gap: 8px; }
+
+.clarify { display: flex; flex-direction: column; gap: 12px; }
+.best-guess { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tries { color: var(--muted); font-size: 0.9rem; margin: 0; }
+
+.error { color: var(--guess-text); background: var(--guess-bg); padding: 10px; border-radius: 10px; }
+
+.app-footer { text-align: center; font-size: 0.8rem; color: var(--muted); padding: 16px 0 4px; }
