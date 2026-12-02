@@ -1,0 +1,6 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+pydantic-settings>=2.4,<3
+python-multipart>=0.0.9
+anthropic>=0.40
+rapidfuzz>=3.9,<4

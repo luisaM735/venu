@@ -1,0 +1,29 @@
+# Secrets — never commit real keys (NFR-04)
+.env
+.env.*
+!.env.example
+
+# Private course materials and working notes (instructor documents, drafts)
+course-notes/
+
+# Raw user-discovery responses (only the anonymized summary goes in docs/)
+discovery-raw/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node / frontend
+node_modules/
+dist/
+.vite/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
