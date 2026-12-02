@@ -1,0 +1,109 @@
+"""Gateway contract: what the client sends and what it gets back (report §7.2).
+
+Every response has an `outcome` field so the client knows which screen to show:
+  - "result"    → confidence ≥ threshold: show the dish for the diner to review
+  - "clarify"   → confidence < threshold or diner rejected: ask to retry/rephrase
+  - "fallback"  → retry limit reached: suggest asking restaurant staff (FR-11)
+  - "confirmed" → diner accepted the result (NFR-06 "Confirmed by you")
+"""
+
+from datetime import datetime
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+ReviewStatus = Literal["likely_match", "best_guess", "confirmed_by_you"]
+
+REVIEW_LABELS: dict[str, str] = {
+    "likely_match": "Likely match — please review",
+    "best_guess": "Best guess — please confirm",
+    "confirmed_by_you": "Confirmed by you",
+}
+
+GENERIC_DISCLAIMER = (
+    "This describes the typical version of this dish, not necessarily this "
+    "restaurant's recipe. For allergies or dietary needs, ask your server."
+)
+
+
+# ---------- Requests ----------
+
+class IdentifyRequest(BaseModel):
+    session_id: str = Field(min_length=8, max_length=64, description="One session per dish lookup")
+    input_type: Literal["text"] = Field(description="'photo' is added in slice 2")
+    text: str = Field(min_length=1, max_length=120)
+    language: str = Field(default="en", min_length=2, max_length=8)
+
+
+class FeedbackRequest(BaseModel):
+    session_id: str = Field(min_length=8, max_length=64)
+    result_id: str
+    verdict: Literal["accept", "reject"]
+
+
+# ---------- Building blocks ----------
+
+class SourceRef(BaseModel):
+    kind: Literal["knowledge_base", "image", "ai_model"]
+    label: str
+    url: str | None = None
+
+
+class DescriptionBlock(BaseModel):
+    text: str
+    origin: Literal["knowledge_base", "ai_generated"]  # NFR-10: sourced vs. AI text
+
+
+class ImageInfo(BaseModel):
+    url: str
+    provider: str
+    license: str
+
+
+class Candidate(BaseModel):
+    dish_name: str
+    confidence: float
+
+
+# ---------- Responses ----------
+
+class DishResult(BaseModel):
+    outcome: Literal["result"] = "result"
+    result_id: str
+    dish_id: str
+    dish_name: str
+    image: ImageInfo | None
+    image_status: Literal["available", "unavailable"]
+    description: DescriptionBlock
+    disclaimer: str = GENERIC_DISCLAIMER  # NFR-13, always a separate field
+    confidence: float
+    review_status: ReviewStatus
+    review_label: str
+    sources: list[SourceRef]  # NFR-05
+    generated_at: datetime
+    delete_after: datetime  # NFR-01
+
+
+class ClarifyResponse(BaseModel):
+    outcome: Literal["clarify"] = "clarify"
+    reason: Literal["low_confidence", "no_match", "rejected"]
+    message: str
+    retries_left: int
+    best_guess: Candidate | None = None
+    review_label: str = REVIEW_LABELS["best_guess"]
+
+
+class FallbackResponse(BaseModel):
+    outcome: Literal["fallback"] = "fallback"
+    message: str
+
+
+class ConfirmedResponse(BaseModel):
+    outcome: Literal["confirmed"] = "confirmed"
+    result_id: str
+    review_status: ReviewStatus = "confirmed_by_you"
+    review_label: str = REVIEW_LABELS["confirmed_by_you"]
+
+
+IdentifyResponse = DishResult | ClarifyResponse | FallbackResponse
+FeedbackResponse = ConfirmedResponse | ClarifyResponse | FallbackResponse

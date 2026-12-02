@@ -1,0 +1,38 @@
+{
+  "version": "0.1.0-slice1",
+  "note": "Slice 1 fixture: 4 dishes to exercise the flow. Descriptions written by the developer from the linked sources; not yet reviewed. Expanded in slice 3.",
+  "dishes": [
+    {
+      "id": "pad-thai",
+      "name": "Pad Thai",
+      "aliases": ["phat thai", "pad thai noodles"],
+      "cuisine": "Thai",
+      "description": "Stir-fried flat rice noodles with egg, tofu or shrimp, bean sprouts, and peanuts. The sauce is sweet, sour, and salty, usually from tamarind, fish sauce, and palm sugar. It is often served with a lime wedge.",
+      "source": {"label": "Wikipedia — Pad thai", "url": "https://en.wikipedia.org/wiki/Pad_thai"}
+    },
+    {
+      "id": "coq-au-vin",
+      "name": "Coq au vin",
+      "aliases": ["coq au vin rouge"],
+      "cuisine": "French",
+      "description": "Chicken slowly braised in red wine with mushrooms, small onions, and bacon. The meat is very tender, and the sauce is rich and savory. It is usually served with potatoes or bread.",
+      "source": {"label": "Wikipedia — Coq au vin", "url": "https://en.wikipedia.org/wiki/Coq_au_vin"}
+    },
+    {
+      "id": "shakshuka",
+      "name": "Shakshuka",
+      "aliases": ["shakshouka", "chakchouka"],
+      "cuisine": "North African / Middle Eastern",
+      "description": "Eggs gently cooked in a warm sauce of tomatoes, peppers, onions, and spices like cumin and paprika. It is a little smoky and can be mildly spicy. It is usually eaten with bread for dipping.",
+      "source": {"label": "Wikipedia — Shakshouka", "url": "https://en.wikipedia.org/wiki/Shakshouka"}
+    },
+    {
+      "id": "pupusa",
+      "name": "Pupusa",
+      "aliases": ["pupusas"],
+      "cuisine": "Salvadoran",
+      "description": "A thick corn tortilla stuffed with fillings like cheese, beans, or pork, then cooked on a griddle. It is warm, soft, and cheesy inside. It usually comes with a tangy cabbage slaw and tomato sauce.",
+      "source": {"label": "Wikipedia — Pupusa", "url": "https://en.wikipedia.org/wiki/Pupusa"}
+    }
+  ]
+}
