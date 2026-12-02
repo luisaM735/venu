@@ -5,13 +5,24 @@ Venu is a **Document Intelligence Agentic AI Pipeline** (CEN 4010 canonical arch
 
 | Canonical element | Venu component | Code location |
 |---|---|---|
-| API / CLI Ingestion | Mobile web client + API Gateway | `frontend/`, `backend/app/main.py` |
-| Document Store | Session & Privacy Manager (short-lived input store) | *TBD* |
-| GenAI Extraction Service | OCR (Claude vision) → Translation → Dish Identification | *TBD* |
-| Knowledge / Fact Store | Dish Knowledge Base | `data/` |
-| Policy Engine | Confidence & Routing Engine (70% gate) | *TBD* |
-| GenAI Report Service | Description Generation + Result Composer | *TBD* |
-| Human Review Workbench | Result screen: Accept / Reject / Retry / Type it | `frontend/` |
+| API / CLI Ingestion | Mobile web client + API Gateway | `frontend/src/api.js`, `backend/app/main.py` |
+| Document Store | Session & Privacy Manager (short-lived input store) | `backend/app/sessions.py` (slice 1: retry counter only) |
+| GenAI Extraction Service | OCR (Claude vision) → Translation → Dish Identification | `backend/app/knowledge_base.py` `identify()` (slice 1: exact match stub) |
+| Knowledge / Fact Store | Dish Knowledge Base | `data/dishes.json` |
+| Policy Engine | Confidence & Routing Engine (70% gate) | `backend/app/routing.py` |
+| GenAI Report Service | Description Generation + Result Composer | `backend/app/main.py` `identify_dish()` (slice 1: KB description) |
+| Human Review Workbench | Result screen: Accept / Reject / Retry / Type it | `frontend/src/components/` |
+
+## Gateway contract
+Defined in `backend/app/schemas.py`; live docs at `http://localhost:8000/docs`.
+
+| Endpoint | Request | Response `outcome` |
+|---|---|---|
+| `POST /api/identify` | `session_id`, `input_type` (`text`), `text`, `language` | `result` · `clarify` · `fallback` |
+| `POST /api/feedback` | `session_id`, `result_id`, `verdict` (`accept`/`reject`) | `confirmed` · `clarify` · `fallback` |
+| `GET /api/health` | — | `status`, `version`, `ai_configured` |
+
+One `session_id` = one dish lookup. Accepting or reaching the fallback closes the session (`409` if reused).
 | Authorized Decision Maker | The diner; restaurant staff on fallback | — |
 
 ![Solution architecture](images/solution_architecture.png)

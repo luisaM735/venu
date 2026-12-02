@@ -43,10 +43,18 @@ photo / typed name → read text → translate (if needed) → match dish → co
 
 | Path | Demonstrated |
 |---|---|
-| Confident match → accept | *TBD* |
-| Low confidence → clarify → resolved | *TBD* |
-| Diner rejects result → retry | *TBD* |
-| Unresolvable dish → fallback to staff | *TBD* |
+| Confident match → accept | ✅ Slice 1 (typed input) |
+| Low confidence → clarify → resolved | ✅ Slice 1 (no-match → retry → match) |
+| Diner rejects result → retry | ✅ Slice 1 |
+| Unresolvable dish → fallback to staff | ✅ Slice 1 |
+
+> **Slice 1 limits:** typed input only, a 4-dish fixture knowledge base, exact/alias matching (confidence is 100% or no match), and no photos yet. Later slices add photo reading, fuzzy matching with the confidence formula, images, and AI descriptions.
+
+<p align="center">
+  <img src="docs/images/slice1-2-result.jpg" width="220" alt="Result card">
+  <img src="docs/images/slice1-3-clarify-after-reject.jpg" width="220" alt="Clarification after reject">
+  <img src="docs/images/slice1-4-fallback.jpg" width="220" alt="Fallback to staff">
+</p>
 
 **Out of scope:** multiple dishes per photo, allergen checking, placing orders (Venu is advisory only).
 
@@ -82,8 +90,11 @@ python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt -r requirements-dev.txt
 cp ../.env.example .env          # then put your own API key in backend/.env
+                                 # (slice 1 runs without a key)
 
-# Frontend — TBD (slice 1)
+# Frontend
+cd ../frontend
+npm install
 ```
 
 ## Configuration
@@ -98,19 +109,37 @@ All settings live in `backend/.env` (template: [.env.example](.env.example)).
 | `VENU_ALLOWED_ORIGIN` | Frontend URL allowed by CORS | `http://localhost:5173` |
 
 ## Run
+Use two terminals.
+
 ```bash
+# Terminal 1 — backend
 cd backend
 source .venv/bin/activate
 uvicorn app.main:app --reload
-# API: http://localhost:8000  ·  docs: http://localhost:8000/docs  ·  health: /api/health
+# API: http://localhost:8000  ·  interactive docs: http://localhost:8000/docs
 ```
-Frontend: *TBD*
+
+```bash
+# Terminal 2 — frontend
+cd frontend
+npm run dev
+# open http://localhost:5173
+```
+
+**On your phone:** connect to the same Wi-Fi and open `http://<your-computer's-IP>:5173`. On a Mac, `ipconfig getifaddr en0` shows the IP.
+
+**Demo script (slice 1):**
+| Try | Expected |
+|---|---|
+| `Pad Thai` → **Yes, that's it** | Result card, then "Confirmed by you" |
+| `shakshouka` (alias) | Result for Shakshuka |
+| `Coq au vin` → **Not the right dish** | "Let's double-check", 2 tries left |
+| `moonlight dragon bowl` three times | Clarify (2 left) → clarify (1 left) → "Ask your server" |
 
 ## Test
 ```bash
-cd backend
-source .venv/bin/activate
-pytest
+cd backend && source .venv/bin/activate && pytest     # 27 tests
+cd frontend && npm test                               # 6 tests
 ```
 Validation results against the requirement thresholds are in [docs/validation.md](docs/validation.md).
 
