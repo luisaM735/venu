@@ -92,6 +92,67 @@ describe('Venu flow', () => {
     expect(await screen.findByRole('heading', { name: 'Ask your server' })).toBeInTheDocument()
   })
 
+  it('uploads a photo and shows what Venu read from it', async () => {
+    const fetchMock = mockResponses({
+      ...RESULT,
+      read_from_photo: { text: 'Phat Thai', legibility: 'clear', script: 'printed_latin', language: 'en' },
+    })
+    const user = userEvent.setup()
+    render(<App />)
+    const photo = new File(['fake-jpeg-bytes'], 'menu.jpg', { type: 'image/jpeg' })
+    await user.upload(screen.getByTestId('photo-input'), photo)
+
+    expect(await screen.findByRole('heading', { name: 'Pad Thai' })).toBeInTheDocument()
+    expect(screen.getByText('“Phat Thai”')).toBeInTheDocument()
+    const [url, options] = fetchMock.mock.calls[0]
+    expect(url).toBe('/api/identify-photo')
+    expect(options.body).toBeInstanceOf(FormData)
+    expect(options.body.get('photo')).toBeTruthy()
+  })
+
+  it('rejects a non-image file on the phone without uploading it', async () => {
+    const fetchMock = mockResponses()
+    const user = userEvent.setup({ applyAccept: false })
+    render(<App />)
+    const notPhoto = new File(['%PDF'], 'menu.pdf', { type: 'application/pdf' })
+    await user.upload(screen.getByTestId('photo-input'), notPhoto)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("isn't a photo")
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('offers to retake the photo when it was unreadable', async () => {
+    mockResponses({
+      outcome: 'clarify',
+      reason: 'unreadable_photo',
+      message: "Venu couldn't read a dish name in that photo.",
+      retries_left: 2,
+      best_guess: null,
+      read_from_photo: { text: '', legibility: 'illegible', script: 'none', language: 'unknown' },
+    })
+    const user = userEvent.setup()
+    render(<App />)
+    await user.upload(screen.getByTestId('photo-input'), new File(['x'], 'blurry.jpg', { type: 'image/jpeg' }))
+
+    expect(await screen.findByRole('button', { name: /retake photo/i })).toBeInTheDocument()
+    expect(screen.getByText(/couldn't find a dish name/i)).toBeInTheDocument()
+  })
+
+  it('shows a friendly message when the reading service is down', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        json: async () => ({ detail: "Venu couldn't read the photo right now. Type the dish name instead." }),
+      }),
+    )
+    const user = userEvent.setup()
+    render(<App />)
+    await user.upload(screen.getByTestId('photo-input'), new File(['x'], 'menu.jpg', { type: 'image/jpeg' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Type the dish name instead')
+    expect(screen.getByLabelText(/dish name/i)).toBeInTheDocument() // can still type
+  })
+
   it('does not submit an empty dish name', () => {
     mockResponses()
     render(<App />)

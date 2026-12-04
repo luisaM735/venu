@@ -2,10 +2,11 @@
 // The browser never calls an AI or image provider directly (NFR-04).
 
 async function post(path, body) {
+  const isForm = body instanceof FormData
   const res = await fetch(path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    headers: isForm ? undefined : { 'Content-Type': 'application/json' },
+    body: isForm ? body : JSON.stringify(body),
   })
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}))
@@ -21,6 +22,14 @@ export function newSessionId() {
 
 export function identifyText(sessionId, text, language = 'en') {
   return post('/api/identify', { session_id: sessionId, input_type: 'text', text, language })
+}
+
+export function identifyPhoto(sessionId, photoBlob, language = 'en') {
+  const form = new FormData()
+  form.append('session_id', sessionId)
+  form.append('language', language)
+  form.append('photo', photoBlob, 'menu.jpg')
+  return post('/api/identify-photo', form)
 }
 
 export function sendFeedback(sessionId, resultId, verdict) {

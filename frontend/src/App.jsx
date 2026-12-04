@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { identifyText, newSessionId, sendFeedback } from './api.js'
+import { identifyPhoto, identifyText, newSessionId, sendFeedback } from './api.js'
+import { preparePhoto } from './photo.js'
 import DishInput from './components/DishInput.jsx'
 import ResultCard from './components/ResultCard.jsx'
 import ClarifyPanel from './components/ClarifyPanel.jsx'
@@ -13,10 +14,12 @@ export default function App() {
   const [response, setResponse] = useState(null)
   const [lastResult, setLastResult] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [loadingText, setLoadingText] = useState('')
   const [error, setError] = useState(null)
 
-  async function run(action) {
+  async function run(action, message = 'Looking it up…') {
     setLoading(true)
+    setLoadingText(message)
     setError(null)
     try {
       const body = await action()
@@ -30,6 +33,11 @@ export default function App() {
   }
 
   const lookUp = (text) => run(() => identifyText(sessionId, text))
+  const lookUpPhoto = (file) =>
+    run(async () => {
+      const photo = await preparePhoto(file) // throws a friendly error before any upload
+      return identifyPhoto(sessionId, photo)
+    }, 'Reading your photo…')
   const accept = () => run(() => sendFeedback(sessionId, lastResult.result_id, 'accept'))
   const reject = () => run(() => sendFeedback(sessionId, lastResult.result_id, 'reject'))
 
@@ -50,14 +58,20 @@ export default function App() {
       </header>
 
       <main>
-        {!response && <DishInput onSubmit={lookUp} loading={loading} />}
+        {!response && <DishInput onSubmit={lookUp} onPhoto={lookUpPhoto} loading={loading} />}
 
         {outcome === 'result' && (
           <ResultCard result={response} onAccept={accept} onReject={reject} loading={loading} />
         )}
 
         {outcome === 'clarify' && (
-          <ClarifyPanel clarify={response} onSubmit={lookUp} onGiveUp={startOver} loading={loading} />
+          <ClarifyPanel clarify={response} onSubmit={lookUp} onPhoto={lookUpPhoto} onGiveUp={startOver} loading={loading} />
+        )}
+
+        {loading && (
+          <p className="loading" role="status">
+            {loadingText}
+          </p>
         )}
 
         {outcome === 'fallback' && <FallbackPanel message={response.message} onStartOver={startOver} />}

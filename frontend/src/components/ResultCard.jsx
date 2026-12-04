@@ -1,3 +1,4 @@
+import PhotoReading from './PhotoReading.jsx'
 import ReviewBadge from './ReviewBadge.jsx'
 
 const ORIGIN_LABELS = {
@@ -14,6 +15,7 @@ export default function ResultCard({ result, onAccept, onReject, loading }) {
       <ReviewBadge status={result.review_status} label={result.review_label} />
       <h2 id="dish-title">{result.dish_name}</h2>
       <p className="confidence">Match confidence: {percent}%</p>
+      <PhotoReading reading={result.read_from_photo} />
 
       {result.image_status === 'available' && result.image ? (
         <figure className="dish-photo">
