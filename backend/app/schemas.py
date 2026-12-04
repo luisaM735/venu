@@ -30,7 +30,7 @@ GENERIC_DISCLAIMER = (
 
 class IdentifyRequest(BaseModel):
     session_id: str = Field(min_length=8, max_length=64, description="One session per dish lookup")
-    input_type: Literal["text"] = Field(description="'photo' is added in slice 2")
+    input_type: Literal["text"] = Field(description="Photos use POST /api/identify-photo")
     text: str = Field(min_length=1, max_length=120)
     language: str = Field(default="en", min_length=2, max_length=8)
 
@@ -44,7 +44,7 @@ class FeedbackRequest(BaseModel):
 # ---------- Building blocks ----------
 
 class SourceRef(BaseModel):
-    kind: Literal["knowledge_base", "image", "ai_model"]
+    kind: Literal["knowledge_base", "image", "ai_model", "photo_reading"]
     label: str
     url: str | None = None
 
@@ -65,6 +65,14 @@ class Candidate(BaseModel):
     confidence: float
 
 
+class PhotoReadInfo(BaseModel):
+    """What Venu read from the photo, shown so the diner can check the reading."""
+    text: str
+    legibility: Literal["clear", "partly_legible", "illegible"]
+    script: Literal["printed_latin", "printed_non_latin", "handwritten", "none"]
+    language: str
+
+
 # ---------- Responses ----------
 
 class DishResult(BaseModel):
@@ -82,14 +90,16 @@ class DishResult(BaseModel):
     sources: list[SourceRef]  # NFR-05
     generated_at: datetime
     delete_after: datetime  # NFR-01
+    read_from_photo: PhotoReadInfo | None = None
 
 
 class ClarifyResponse(BaseModel):
     outcome: Literal["clarify"] = "clarify"
-    reason: Literal["low_confidence", "no_match", "rejected"]
+    reason: Literal["low_confidence", "no_match", "rejected", "unreadable_photo"]
     message: str
     retries_left: int
     best_guess: Candidate | None = None
+    read_from_photo: PhotoReadInfo | None = None
     review_label: str = REVIEW_LABELS["best_guess"]
 
 

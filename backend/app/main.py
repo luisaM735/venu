@@ -2,8 +2,9 @@
 
 import uuid
 from datetime import datetime, timedelta, timezone
+from typing import Annotated
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import __version__
@@ -22,9 +23,19 @@ from .schemas import (
     FeedbackResponse,
     IdentifyRequest,
     IdentifyResponse,
+    PhotoReadInfo,
     SourceRef,
 )
 from .sessions import SessionState, store
+from .vision import (
+    ALLOWED_MEDIA_TYPES,
+    MAX_PHOTO_BYTES,
+    ClaudePhotoReader,
+    PhotoReader,
+    PhotoReadError,
+    PhotoReading,
+    sniff_media_type,
+)
 
 settings = get_settings()
 
@@ -50,7 +61,16 @@ CLARIFY_MESSAGES = {
     "no_match": "Venu didn't recognize that dish name. Check the spelling, or try the name exactly as it appears on the menu.",
     "low_confidence": "Venu isn't sure about this one. Check the best guess below, or try typing the name again.",
     "rejected": "Thanks for checking. Try typing the name again, maybe with a different spelling.",
+    "unreadable_photo": "Venu couldn't read a dish name in that photo. Try a closer, steadier photo in good light, or type the name.",
 }
+
+
+def get_photo_reader() -> PhotoReader:
+    """Dependency so tests can swap in a fake reader without calling the API."""
+    try:
+        return ClaudePhotoReader(settings)
+    except PhotoReadError as e:
+        raise HTTPException(status_code=503, detail="Photo reading isn't set up. Type the dish name instead.") from e
 
 
 @app.get("/api/health")
@@ -64,7 +84,10 @@ def health() -> dict:
 
 
 def _handle_failure(
-    session: SessionState, reason: str, best_guess: Candidate | None = None
+    session: SessionState,
+    reason: str,
+    best_guess: Candidate | None = None,
+    read_info: PhotoReadInfo | None = None,
 ) -> ClarifyResponse | FallbackResponse:
     session.failures += 1
     step, retries_left = after_failure(session.failures)
@@ -76,31 +99,44 @@ def _handle_failure(
         message=CLARIFY_MESSAGES[reason],
         retries_left=retries_left,
         best_guess=best_guess,
+        read_from_photo=read_info,
     )
 
 
-def _closed_error() -> HTTPException:
-    return HTTPException(status_code=409, detail="This lookup has ended. Start a new one.")
-
-
-@app.post("/api/identify", response_model=IdentifyResponse)
-def identify_dish(req: IdentifyRequest) -> IdentifyResponse:
-    session = store.get(req.session_id)
+def _open_session(session_id: str) -> SessionState:
+    session = store.get(session_id)
     if session.closed:
-        raise _closed_error()
+        raise HTTPException(status_code=409, detail="This lookup has ended. Start a new one.")
+    return session
 
-    match = identify(req.text)
+
+def _match_and_route(
+    session: SessionState, text: str, reading: PhotoReading | None = None
+) -> IdentifyResponse:
+    """Shared by typed and photo input: match → confidence gate → compose result."""
+    read_info = (
+        PhotoReadInfo(text=reading.text, legibility=reading.legibility, script=reading.script, language=reading.language)
+        if reading
+        else None
+    )
+
+    match = identify(text)
     if match is None:
-        return _handle_failure(session, "no_match")
+        return _handle_failure(session, "no_match", read_info=read_info)
 
     if route_by_confidence(match.confidence, settings.confidence_threshold) == "clarify":
         guess = Candidate(dish_name=match.dish.name, confidence=match.confidence)
-        return _handle_failure(session, "low_confidence", best_guess=guess)
+        return _handle_failure(session, "low_confidence", best_guess=guess, read_info=read_info)
 
     now = datetime.now(timezone.utc)
     result_id = uuid.uuid4().hex
     session.result_ids.add(result_id)
     dish = match.dish
+
+    sources = [SourceRef(kind="knowledge_base", label=dish.source_label, url=dish.source_url)]
+    if reading:
+        sources.insert(0, SourceRef(kind="photo_reading", label=f"Dish name read from your photo by {reading.model}"))
+
     return DishResult(
         result_id=result_id,
         dish_id=dish.id,
@@ -111,17 +147,58 @@ def identify_dish(req: IdentifyRequest) -> IdentifyResponse:
         confidence=match.confidence,
         review_status="likely_match",
         review_label=REVIEW_LABELS["likely_match"],
-        sources=[SourceRef(kind="knowledge_base", label=dish.source_label, url=dish.source_url)],
+        sources=sources,
         generated_at=now,
         delete_after=now + timedelta(hours=settings.retention_hours),
+        read_from_photo=read_info,
     )
+
+
+@app.post("/api/identify", response_model=IdentifyResponse)
+def identify_dish(req: IdentifyRequest) -> IdentifyResponse:
+    session = _open_session(req.session_id)
+    return _match_and_route(session, req.text)
+
+
+@app.post("/api/identify-photo", response_model=IdentifyResponse)
+def identify_photo(
+    session_id: Annotated[str, Form(min_length=8, max_length=64)],
+    photo: Annotated[UploadFile, File()],
+    reader: Annotated[PhotoReader, Depends(get_photo_reader)],
+    language: Annotated[str, Form(min_length=2, max_length=8)] = "en",
+) -> IdentifyResponse:
+    session = _open_session(session_id)
+
+    # Validate before any AI call (A2 §7.4: bad upload → re-prompt, no partial request)
+    data = photo.file.read(MAX_PHOTO_BYTES + 1)
+    if not data:
+        raise HTTPException(status_code=400, detail="The photo was empty. Please take it again.")
+    if len(data) > MAX_PHOTO_BYTES:
+        raise HTTPException(status_code=413, detail="That photo is too large. Please try a smaller one.")
+    media_type = sniff_media_type(data)
+    if media_type not in ALLOWED_MEDIA_TYPES:
+        raise HTTPException(status_code=415, detail="That file doesn't look like a photo. Use JPEG, PNG, WebP, or GIF.")
+
+    try:
+        reading = reader.read(data, media_type)
+    except PhotoReadError as e:
+        # A service problem isn't the diner's fault, so it doesn't use up a retry.
+        raise HTTPException(status_code=503, detail="Venu couldn't read the photo right now. Type the dish name instead.") from e
+    finally:
+        del data  # photo leaves memory with the request (NFR-01)
+
+    if not reading.usable:
+        read_info = PhotoReadInfo(
+            text=reading.text, legibility=reading.legibility, script=reading.script, language=reading.language
+        )
+        return _handle_failure(session, "unreadable_photo", read_info=read_info)
+
+    return _match_and_route(session, reading.text, reading)
 
 
 @app.post("/api/feedback", response_model=FeedbackResponse)
 def feedback(req: FeedbackRequest) -> FeedbackResponse:
-    session = store.get(req.session_id)
-    if session.closed:
-        raise _closed_error()
+    session = _open_session(req.session_id)
     if req.result_id not in session.result_ids:
         raise HTTPException(status_code=404, detail="Unknown result for this session.")
 
