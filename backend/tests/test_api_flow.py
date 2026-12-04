@@ -88,7 +88,7 @@ def test_three_failures_reach_fallback_without_inventing_a_dish():
 
 def test_retry_can_recover_after_a_miss():
     sid = new_session()
-    assert lookup(sid, "pad tai").json()["outcome"] == "clarify"
+    assert lookup(sid, "moonlight dragon bowl").json()["outcome"] == "clarify"
     assert lookup(sid, "pad thai").json()["outcome"] == "result"
 
 

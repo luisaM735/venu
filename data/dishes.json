@@ -1,11 +1,11 @@
 {
-  "version": "0.1.0-slice1",
-  "note": "Slice 1 fixture: 4 dishes to exercise the flow. Descriptions written by the developer from the linked sources; not yet reviewed. Expanded in slice 3.",
+  "version": "0.3.0-slice3",
+  "note": "Slice 3: 44 dishes. Descriptions are AI-drafted from the linked Wikipedia article and must be checked against the source and reworded by the developer before release. Aliases include common spellings and the name in the dish's own script where one exists.",
   "dishes": [
     {
       "id": "pad-thai",
       "name": "Pad Thai",
-      "aliases": ["phat thai", "pad thai noodles"],
+      "aliases": ["phat thai", "pad thai noodles", "ผัดไทย"],
       "cuisine": "Thai",
       "description": "Stir-fried flat rice noodles with egg, tofu or shrimp, bean sprouts, and peanuts. The sauce is sweet, sour, and salty, usually from tamarind, fish sauce, and palm sugar. It is often served with a lime wedge.",
       "source": {"label": "Wikipedia — Pad thai", "url": "https://en.wikipedia.org/wiki/Pad_thai"}
@@ -29,10 +29,386 @@
     {
       "id": "pupusa",
       "name": "Pupusa",
-      "aliases": ["pupusas"],
+      "aliases": ["pupusas", "pupusa revuelta", "pupusa de queso"],
       "cuisine": "Salvadoran",
       "description": "A thick corn tortilla stuffed with fillings like cheese, beans, or pork, then cooked on a griddle. It is warm, soft, and cheesy inside. It usually comes with a tangy cabbage slaw and tomato sauce.",
       "source": {"label": "Wikipedia — Pupusa", "url": "https://en.wikipedia.org/wiki/Pupusa"}
+    },
+    {
+      "id": "larb",
+      "name": "Larb",
+      "aliases": ["laab", "laap", "larb gai", "ลาบ", "ລາບ"],
+      "cuisine": "Lao / Thai",
+      "description": "A warm salad of chopped meat, often chicken or pork, mixed with lime juice, fish sauce, chili, fresh herbs, and toasted ground rice. It tastes sour, salty, and spicy, with a nutty crunch. It is often eaten with sticky rice.",
+      "source": {"label": "Wikipedia — Larb", "url": "https://en.wikipedia.org/wiki/Larb"}
+    },
+    {
+      "id": "mapo-tofu",
+      "name": "Mapo tofu",
+      "aliases": ["mapo doufu", "ma po tofu", "麻婆豆腐"],
+      "cuisine": "Chinese (Sichuan)",
+      "description": "Soft tofu in a spicy red sauce made with chili bean paste, ground meat, and Sichuan peppercorns. The peppercorns make your mouth tingle slightly. It is usually served over rice.",
+      "source": {"label": "Wikipedia — Mapo tofu", "url": "https://en.wikipedia.org/wiki/Mapo_tofu"}
+    },
+    {
+      "id": "kimchi-jjigae",
+      "name": "Kimchi jjigae",
+      "aliases": ["kimchi stew", "kimchi chigae", "김치찌개"],
+      "cuisine": "Korean",
+      "description": "A hot stew made with aged kimchi, tofu, and usually pork. It is sour, spicy, and warming. It comes bubbling in a pot and is eaten with rice.",
+      "source": {"label": "Wikipedia — Kimchi-jjigae", "url": "https://en.wikipedia.org/wiki/Kimchi-jjigae"}
+    },
+    {
+      "id": "moussaka",
+      "name": "Moussaka",
+      "aliases": ["mousaka", "μουσακάς"],
+      "cuisine": "Greek",
+      "description": "A baked dish with layers of eggplant, spiced ground meat in tomato sauce, and a thick creamy white sauce on top. It is rich and filling. It is cut into squares like a lasagna.",
+      "source": {"label": "Wikipedia — Moussaka", "url": "https://en.wikipedia.org/wiki/Moussaka"}
+    },
+    {
+      "id": "creme-brulee",
+      "name": "Crème brûlée",
+      "aliases": ["creme brulee", "burnt cream"],
+      "cuisine": "French",
+      "description": "A cold, smooth vanilla custard with a thin layer of sugar on top that is burned until it turns into hard caramel. You crack the top with a spoon. It is sweet and creamy.",
+      "source": {"label": "Wikipedia — Crème brûlée", "url": "https://en.wikipedia.org/wiki/Cr%C3%A8me_br%C3%BBl%C3%A9e"}
+    },
+    {
+      "id": "pao-de-queijo",
+      "name": "Pão de queijo",
+      "aliases": ["pao de queijo", "brazilian cheese bread", "cheese bread"],
+      "cuisine": "Brazilian",
+      "description": "Small round cheese rolls made with cassava flour. They are crisp outside and soft and chewy inside. They are naturally gluten-free and are eaten as a snack or with breakfast.",
+      "source": {"label": "Wikipedia — Pão de queijo", "url": "https://en.wikipedia.org/wiki/P%C3%A3o_de_queijo"}
+    },
+    {
+      "id": "bouillabaisse",
+      "name": "Bouillabaisse",
+      "aliases": ["bouillabaise"],
+      "cuisine": "French (Provence)",
+      "description": "A fish stew from Marseille made with several kinds of fish and shellfish in a broth flavored with saffron, garlic, and orange peel. It is often served with toasted bread and a garlicky sauce called rouille.",
+      "source": {"label": "Wikipedia — Bouillabaisse", "url": "https://en.wikipedia.org/wiki/Bouillabaisse"}
+    },
+    {
+      "id": "pappardelle-al-cinghiale",
+      "name": "Pappardelle al cinghiale",
+      "aliases": ["pappardelle al ragu di cinghiale", "pappardelle with wild boar ragu", "wild boar ragu"],
+      "cuisine": "Italian (Tuscan)",
+      "description": "Wide, flat egg noodles served with a slow-cooked sauce of wild boar meat, tomato, and red wine. The meat is rich and a little gamey. It is a hearty dish from Tuscany.",
+      "source": {"label": "Wikipedia — Pappardelle", "url": "https://en.wikipedia.org/wiki/Pappardelle"}
+    },
+    {
+      "id": "finocchiona",
+      "name": "Finocchiona",
+      "aliases": ["finocchiona salami", "fennel salami"],
+      "cuisine": "Italian (Tuscan)",
+      "description": "A cured pork salami flavored with fennel seeds. It is sliced thin and served cold. It tastes savory with a light, sweet anise flavor.",
+      "source": {"label": "Wikipedia — Finocchiona", "url": "https://en.wikipedia.org/wiki/Finocchiona"}
+    },
+    {
+      "id": "wonton-noodles",
+      "name": "Wonton noodles",
+      "aliases": ["wonton mein", "won ton mein", "wonton noodle soup", "雲吞麵", "云吞面"],
+      "cuisine": "Cantonese",
+      "description": "Thin egg noodles and shrimp-filled dumplings in a clear, light broth. Some places serve it dry with the broth on the side. It is mild and savory.",
+      "source": {"label": "Wikipedia — Wonton noodles", "url": "https://en.wikipedia.org/wiki/Wonton_noodles"}
+    },
+    {
+      "id": "tonkotsu-ramen",
+      "name": "Tonkotsu ramen",
+      "aliases": ["tonkotsu", "pork bone ramen", "豚骨ラーメン", "とんこつラーメン"],
+      "cuisine": "Japanese",
+      "description": "Wheat noodles in a cloudy, creamy broth made by boiling pork bones for many hours. It usually comes with sliced pork, a soft-boiled egg, and green onion. It is rich and salty.",
+      "source": {"label": "Wikipedia — Ramen", "url": "https://en.wikipedia.org/wiki/Ramen"}
+    },
+    {
+      "id": "nigiri",
+      "name": "Nigiri",
+      "aliases": ["nigiri sushi", "nigirizushi", "握り寿司"],
+      "cuisine": "Japanese",
+      "description": "A small oblong of pressed rice topped with a slice of raw or cooked fish or seafood. It is eaten in one or two bites, often with a little soy sauce. The fish is the main flavor.",
+      "source": {"label": "Wikipedia — Sushi", "url": "https://en.wikipedia.org/wiki/Sushi"}
+    },
+    {
+      "id": "arepa",
+      "name": "Arepa",
+      "aliases": ["arepas", "arepa de queso"],
+      "cuisine": "Colombian / Venezuelan",
+      "description": "A round, flat cake made from corn dough and cooked on a griddle. It can be eaten plain, topped, or split open and filled with cheese, meat, or beans. Arepa de queso has cheese inside or on top.",
+      "source": {"label": "Wikipedia — Arepa", "url": "https://en.wikipedia.org/wiki/Arepa"}
+    },
+    {
+      "id": "jambalaya",
+      "name": "Jambalaya",
+      "aliases": ["jambalaya shrimp and chicken", "joombalaya"],
+      "cuisine": "Louisiana Creole / Cajun",
+      "description": "Rice cooked together with meat and seafood such as sausage, chicken, and shrimp, plus peppers, onion, and celery. It is well spiced and can be a little hot. It is a one-pot dish from Louisiana.",
+      "source": {"label": "Wikipedia — Jambalaya", "url": "https://en.wikipedia.org/wiki/Jambalaya"}
+    },
+    {
+      "id": "birria",
+      "name": "Birria",
+      "aliases": ["queso birria", "quesabirria", "birria tacos", "birria de res"],
+      "cuisine": "Mexican (Jalisco)",
+      "description": "Meat, often goat or beef, slow-cooked in a sauce of dried chilies and spices until very tender. It is often served in tacos with melted cheese and a cup of the cooking broth for dipping.",
+      "source": {"label": "Wikipedia — Birria", "url": "https://en.wikipedia.org/wiki/Birria"}
+    },
+    {
+      "id": "pho",
+      "name": "Phở",
+      "aliases": ["pho", "pho bo", "phở bò", "beef noodle soup"],
+      "cuisine": "Vietnamese",
+      "description": "Rice noodles in a clear beef or chicken broth flavored with star anise, cinnamon, and ginger. It is topped with thin slices of meat and served with fresh herbs, lime, and bean sprouts to add yourself.",
+      "source": {"label": "Wikipedia — Phở", "url": "https://en.wikipedia.org/wiki/Ph%E1%BB%9F"}
+    },
+    {
+      "id": "banh-mi",
+      "name": "Bánh mì",
+      "aliases": ["banh mi", "bahn mi"],
+      "cuisine": "Vietnamese",
+      "description": "A sandwich on a light, crispy baguette filled with meat such as grilled pork, plus pickled carrot and radish, cucumber, cilantro, and chili. It is crunchy, fresh, and a little tangy.",
+      "source": {"label": "Wikipedia — Bánh mì", "url": "https://en.wikipedia.org/wiki/B%C3%A1nh_m%C3%AC"}
+    },
+    {
+      "id": "bibimbap",
+      "name": "Bibimbap",
+      "aliases": ["bi bim bap", "dolsot bibimbap", "비빔밥"],
+      "cuisine": "Korean",
+      "description": "A bowl of rice topped with seasoned vegetables, meat, and a fried egg, with a spicy-sweet chili paste. You mix everything together before eating. The stone-bowl version gets a crispy rice crust.",
+      "source": {"label": "Wikipedia — Bibimbap", "url": "https://en.wikipedia.org/wiki/Bibimbap"}
+    },
+    {
+      "id": "tom-yum",
+      "name": "Tom yum",
+      "aliases": ["tom yam", "tom yum goong", "tom yum kung", "ต้มยำ"],
+      "cuisine": "Thai",
+      "description": "A hot and sour soup flavored with lemongrass, lime leaves, galangal, lime juice, and chili. It often has shrimp and mushrooms. It is bright, spicy, and sour.",
+      "source": {"label": "Wikipedia — Tom yum", "url": "https://en.wikipedia.org/wiki/Tom_yum"}
+    },
+    {
+      "id": "butter-chicken",
+      "name": "Butter chicken",
+      "aliases": ["murgh makhani", "chicken makhani"],
+      "cuisine": "Indian",
+      "description": "Pieces of chicken in a mild, creamy tomato sauce made with butter and spices. It is rich and only slightly spicy. It is usually eaten with naan bread or rice.",
+      "source": {"label": "Wikipedia — Butter chicken", "url": "https://en.wikipedia.org/wiki/Butter_chicken"}
+    },
+    {
+      "id": "chicken-tikka-masala",
+      "name": "Chicken tikka masala",
+      "aliases": ["tikka masala"],
+      "cuisine": "British Indian",
+      "description": "Grilled pieces of spiced chicken in an orange, creamy tomato sauce. It is mildly spicy and full of flavor. It is usually served with rice or naan bread.",
+      "source": {"label": "Wikipedia — Chicken tikka masala", "url": "https://en.wikipedia.org/wiki/Chicken_tikka_masala"}
+    },
+    {
+      "id": "biryani",
+      "name": "Biryani",
+      "aliases": ["biriyani", "briyani"],
+      "cuisine": "South Asian",
+      "description": "Long-grain rice cooked in layers with spiced meat or vegetables, saffron, and fried onions. It is fragrant and can be spicy. It is often served with a cool yogurt sauce.",
+      "source": {"label": "Wikipedia — Biryani", "url": "https://en.wikipedia.org/wiki/Biryani"}
+    },
+    {
+      "id": "falafel",
+      "name": "Falafel",
+      "aliases": ["felafel", "فلافل"],
+      "cuisine": "Middle Eastern",
+      "description": "Deep-fried balls made from ground chickpeas or fava beans with herbs and spices. They are crispy outside and soft and green inside. They are often served in pita bread with salad and tahini sauce.",
+      "source": {"label": "Wikipedia — Falafel", "url": "https://en.wikipedia.org/wiki/Falafel"}
+    },
+    {
+      "id": "hummus",
+      "name": "Hummus",
+      "aliases": ["houmous", "hummous", "حمص"],
+      "cuisine": "Middle Eastern",
+      "description": "A smooth dip made from mashed chickpeas, tahini (sesame paste), lemon juice, and garlic. It is creamy and a little tangy. It is eaten with pita bread or vegetables.",
+      "source": {"label": "Wikipedia — Hummus", "url": "https://en.wikipedia.org/wiki/Hummus"}
+    },
+    {
+      "id": "ceviche",
+      "name": "Ceviche",
+      "aliases": ["cebiche", "seviche"],
+      "cuisine": "Peruvian / Latin American",
+      "description": "Raw fish or seafood soaked in fresh lime juice, which firms it up like cooking does. It is mixed with onion, chili, and cilantro. It is served cold and tastes fresh, sour, and a little spicy.",
+      "source": {"label": "Wikipedia — Ceviche", "url": "https://en.wikipedia.org/wiki/Ceviche"}
+    },
+    {
+      "id": "mole-poblano",
+      "name": "Mole poblano",
+      "aliases": ["mole", "chicken mole", "pollo en mole"],
+      "cuisine": "Mexican (Puebla)",
+      "description": "A thick, dark sauce made from dried chilies, spices, nuts, and a little chocolate, usually served over chicken. It is rich and slightly sweet, with only mild heat. It often comes with rice and tortillas.",
+      "source": {"label": "Wikipedia — Mole poblano", "url": "https://en.wikipedia.org/wiki/Mole_poblano"}
+    },
+    {
+      "id": "chilaquiles",
+      "name": "Chilaquiles",
+      "aliases": ["chilaquiles rojos", "chilaquiles verdes"],
+      "cuisine": "Mexican",
+      "description": "Fried tortilla chips simmered in red or green salsa until slightly soft, topped with cheese, cream, onion, and often an egg or chicken. It is a common breakfast dish and can be spicy.",
+      "source": {"label": "Wikipedia — Chilaquiles", "url": "https://en.wikipedia.org/wiki/Chilaquiles"}
+    },
+    {
+      "id": "paella",
+      "name": "Paella",
+      "aliases": ["paella valenciana", "seafood paella", "paella de marisco"],
+      "cuisine": "Spanish (Valencia)",
+      "description": "Rice cooked in a wide, shallow pan with saffron, vegetables, and meat or seafood. The bottom layer of rice gets toasty and crisp. It is usually shared at the table.",
+      "source": {"label": "Wikipedia — Paella", "url": "https://en.wikipedia.org/wiki/Paella"}
+    },
+    {
+      "id": "gazpacho",
+      "name": "Gazpacho",
+      "aliases": ["gaspacho"],
+      "cuisine": "Spanish (Andalusian)",
+      "description": "A cold soup made from blended raw tomatoes, peppers, cucumber, garlic, olive oil, and vinegar. It is light, fresh, and a little tangy. It is popular in hot weather.",
+      "source": {"label": "Wikipedia — Gazpacho", "url": "https://en.wikipedia.org/wiki/Gazpacho"}
+    },
+    {
+      "id": "risotto",
+      "name": "Risotto",
+      "aliases": ["risotto ai funghi", "mushroom risotto"],
+      "cuisine": "Italian",
+      "description": "Short-grain rice cooked slowly in broth while being stirred, so it becomes creamy. It is finished with butter and Parmesan and often has mushrooms, seafood, or vegetables.",
+      "source": {"label": "Wikipedia — Risotto", "url": "https://en.wikipedia.org/wiki/Risotto"}
+    },
+    {
+      "id": "carbonara",
+      "name": "Spaghetti alla carbonara",
+      "aliases": ["carbonara", "spaghetti carbonara", "pasta carbonara"],
+      "cuisine": "Italian (Roman)",
+      "description": "Spaghetti mixed with egg, hard cheese, crispy cured pork, and black pepper. The egg makes a silky sauce without cream. It is rich and salty.",
+      "source": {"label": "Wikipedia — Carbonara", "url": "https://en.wikipedia.org/wiki/Carbonara"}
+    },
+    {
+      "id": "osso-buco",
+      "name": "Osso buco",
+      "aliases": ["ossobuco", "osso bucco"],
+      "cuisine": "Italian (Milanese)",
+      "description": "Thick slices of veal shank braised slowly with wine, vegetables, and broth until very tender. The bone in the middle holds soft marrow. It is often served with risotto.",
+      "source": {"label": "Wikipedia — Ossobuco", "url": "https://en.wikipedia.org/wiki/Ossobuco"}
+    },
+    {
+      "id": "tiramisu",
+      "name": "Tiramisu",
+      "aliases": ["tiramisù", "tiramisoo"],
+      "cuisine": "Italian",
+      "description": "A cold layered dessert of ladyfinger biscuits soaked in coffee and a sweet cream made with mascarpone cheese, dusted with cocoa. It is soft, creamy, and tastes of coffee.",
+      "source": {"label": "Wikipedia — Tiramisu", "url": "https://en.wikipedia.org/wiki/Tiramisu"}
+    },
+    {
+      "id": "pierogi",
+      "name": "Pierogi",
+      "aliases": ["pierogies", "perogies", "pierogy", "varenyky"],
+      "cuisine": "Polish / Central and Eastern European",
+      "description": "Soft dumplings filled with potato and cheese, meat, sauerkraut, or fruit. They are boiled and sometimes fried in butter afterward. They are often served with sour cream and onions.",
+      "source": {"label": "Wikipedia — Pierogi", "url": "https://en.wikipedia.org/wiki/Pierogi"}
+    },
+    {
+      "id": "borscht",
+      "name": "Borscht",
+      "aliases": ["borsch", "borshch", "борщ"],
+      "cuisine": "Ukrainian / Eastern European",
+      "description": "A sour soup made with beets, which give it a deep red color, plus cabbage, potatoes, and often meat. It is served hot with a spoonful of sour cream and fresh dill.",
+      "source": {"label": "Wikipedia — Borscht", "url": "https://en.wikipedia.org/wiki/Borscht"}
+    },
+    {
+      "id": "goulash",
+      "name": "Goulash",
+      "aliases": ["gulyás", "gulyas", "gulasch"],
+      "cuisine": "Hungarian",
+      "description": "A stew or thick soup of beef, onions, and potatoes, colored and flavored with plenty of paprika. It is warming and savory, and can be mild or a little spicy.",
+      "source": {"label": "Wikipedia — Goulash", "url": "https://en.wikipedia.org/wiki/Goulash"}
+    },
+    {
+      "id": "wiener-schnitzel",
+      "name": "Wiener schnitzel",
+      "aliases": ["schnitzel", "weiner schnitzel"],
+      "cuisine": "Austrian",
+      "description": "A thin, pounded slice of veal coated in breadcrumbs and fried until golden and crisp. It is served with a lemon wedge and often potato salad.",
+      "source": {"label": "Wikipedia — Wiener schnitzel", "url": "https://en.wikipedia.org/wiki/Wiener_schnitzel"}
+    },
+    {
+      "id": "jollof-rice",
+      "name": "Jollof rice",
+      "aliases": ["jollof", "benachin"],
+      "cuisine": "West African",
+      "description": "Rice cooked in a spiced tomato, pepper, and onion sauce, which turns it orange-red. It is smoky and can be spicy. It is often served with chicken, beef, or fried plantain.",
+      "source": {"label": "Wikipedia — Jollof rice", "url": "https://en.wikipedia.org/wiki/Jollof_rice"}
+    },
+    {
+      "id": "doro-wat",
+      "name": "Doro wat",
+      "aliases": ["doro wot", "doro wet", "ዶሮ ወጥ"],
+      "cuisine": "Ethiopian",
+      "description": "A spicy chicken stew cooked with lots of onion, berbere spice mix, and spiced butter, usually with a hard-boiled egg. It is eaten by hand with injera, a soft, sour flatbread.",
+      "source": {"label": "Wikipedia — Doro wat", "url": "https://en.wikipedia.org/wiki/Doro_wat"}
+    },
+    {
+      "id": "feijoada",
+      "name": "Feijoada",
+      "aliases": ["feijoada completa"],
+      "cuisine": "Brazilian",
+      "description": "A rich stew of black beans slow-cooked with pork and smoked sausage. It is served with rice, sautéed greens, orange slices, and toasted cassava flour.",
+      "source": {"label": "Wikipedia — Feijoada", "url": "https://en.wikipedia.org/wiki/Feijoada"}
+    },
+    {
+      "id": "lomo-saltado",
+      "name": "Lomo saltado",
+      "aliases": ["lomo salteado"],
+      "cuisine": "Peruvian",
+      "description": "Strips of beef stir-fried with onion, tomato, and soy sauce, mixed with French fries and served with rice. It mixes Chinese and Peruvian cooking. It is savory and a little tangy.",
+      "source": {"label": "Wikipedia — Lomo saltado", "url": "https://en.wikipedia.org/wiki/Lomo_saltado"}
+    },
+    {
+      "id": "chicken-adobo",
+      "name": "Chicken adobo",
+      "aliases": ["adobo", "adobong manok", "pork adobo"],
+      "cuisine": "Filipino",
+      "description": "Chicken or pork simmered in vinegar, soy sauce, garlic, bay leaves, and black pepper. It is tangy, salty, and garlicky. It is eaten with rice.",
+      "source": {"label": "Wikipedia — Philippine adobo", "url": "https://en.wikipedia.org/wiki/Philippine_adobo"}
+    },
+    {
+      "id": "xiaolongbao",
+      "name": "Xiaolongbao",
+      "aliases": ["xiao long bao", "soup dumplings", "小笼包", "小籠包"],
+      "cuisine": "Chinese (Shanghai)",
+      "description": "Small steamed dumplings filled with pork and a hot broth that melts inside them. You bite a small hole and sip the soup first. They are often dipped in black vinegar with ginger.",
+      "source": {"label": "Wikipedia — Xiaolongbao", "url": "https://en.wikipedia.org/wiki/Xiaolongbao"}
+    },
+    {
+      "id": "okonomiyaki",
+      "name": "Okonomiyaki",
+      "aliases": ["okonomiyaki pancake", "お好み焼き"],
+      "cuisine": "Japanese",
+      "description": "A thick savory pancake made with cabbage, batter, and fillings like pork or seafood. It is topped with a sweet brown sauce, mayonnaise, seaweed flakes, and thin fish flakes.",
+      "source": {"label": "Wikipedia — Okonomiyaki", "url": "https://en.wikipedia.org/wiki/Okonomiyaki"}
+    },
+    {
+      "id": "poutine",
+      "name": "Poutine",
+      "aliases": ["poutine classique"],
+      "cuisine": "Canadian (Québec)",
+      "description": "French fries topped with fresh cheese curds and hot brown gravy. The curds get soft and squeaky. It is salty, filling comfort food.",
+      "source": {"label": "Wikipedia — Poutine", "url": "https://en.wikipedia.org/wiki/Poutine"}
+    },
+    {
+      "id": "spanakopita",
+      "name": "Spanakopita",
+      "aliases": ["spinach pie", "σπανακόπιτα"],
+      "cuisine": "Greek",
+      "description": "A savory pie of spinach, feta cheese, onion, and herbs baked between thin, flaky layers of phyllo pastry. It is crisp outside and soft and salty inside.",
+      "source": {"label": "Wikipedia — Spanakopita", "url": "https://en.wikipedia.org/wiki/Spanakopita"}
+    },
+    {
+      "id": "baklava",
+      "name": "Baklava",
+      "aliases": ["baklawa", "μπακλαβάς"],
+      "cuisine": "Turkish / Greek / Middle Eastern",
+      "description": "A sweet pastry of many thin layers of phyllo filled with chopped nuts and soaked in syrup or honey. It is very sweet, flaky, and crunchy.",
+      "source": {"label": "Wikipedia — Baklava", "url": "https://en.wikipedia.org/wiki/Baklava"}
     }
   ]
 }

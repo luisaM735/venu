@@ -60,9 +60,17 @@ class ImageInfo(BaseModel):
     license: str
 
 
+class ConfidenceBreakdown(BaseModel):
+    """The parts of C = 0.3R + 0.5M + 0.2G (FR-05), so a score can be audited."""
+    read_quality: float  # R
+    name_match: float  # M
+    margin: float  # G
+
+
 class Candidate(BaseModel):
     dish_name: str
     confidence: float
+    breakdown: ConfidenceBreakdown | None = None
 
 
 class PhotoReadInfo(BaseModel):
@@ -85,6 +93,7 @@ class DishResult(BaseModel):
     description: DescriptionBlock
     disclaimer: str = GENERIC_DISCLAIMER  # NFR-13, always a separate field
     confidence: float
+    confidence_breakdown: ConfidenceBreakdown | None = None
     review_status: ReviewStatus
     review_label: str
     sources: list[SourceRef]  # NFR-05

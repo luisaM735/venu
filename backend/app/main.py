@@ -15,6 +15,7 @@ from .schemas import (
     REVIEW_LABELS,
     Candidate,
     ClarifyResponse,
+    ConfidenceBreakdown,
     ConfirmedResponse,
     DescriptionBlock,
     DishResult,
@@ -120,12 +121,14 @@ def _match_and_route(
         else None
     )
 
-    match = identify(text)
+    read_quality = reading.read_quality if reading else 1.0  # R: typed text is read perfectly
+    match = identify(text, read_quality=read_quality)
     if match is None:
         return _handle_failure(session, "no_match", read_info=read_info)
 
+    breakdown = ConfidenceBreakdown(read_quality=match.read_quality, name_match=match.name_match, margin=match.margin)
     if route_by_confidence(match.confidence, settings.confidence_threshold) == "clarify":
-        guess = Candidate(dish_name=match.dish.name, confidence=match.confidence)
+        guess = Candidate(dish_name=match.dish.name, confidence=match.confidence, breakdown=breakdown)
         return _handle_failure(session, "low_confidence", best_guess=guess, read_info=read_info)
 
     now = datetime.now(timezone.utc)
@@ -145,6 +148,7 @@ def _match_and_route(
         image_status="unavailable",
         description=DescriptionBlock(text=dish.description, origin="knowledge_base"),
         confidence=match.confidence,
+        confidence_breakdown=breakdown,
         review_status="likely_match",
         review_label=REVIEW_LABELS["likely_match"],
         sources=sources,
