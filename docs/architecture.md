@@ -7,7 +7,7 @@ Venu is a **Document Intelligence Agentic AI Pipeline** (CEN 4010 canonical arch
 |---|---|---|
 | API / CLI Ingestion | Mobile web client + API Gateway | `frontend/src/api.js`, `backend/app/main.py` |
 | Document Store | Session & Privacy Manager (short-lived input store) | `backend/app/sessions.py` (slice 1: retry counter only) |
-| GenAI Extraction Service | OCR (Claude vision) → Translation → Dish Identification | `backend/app/vision.py` (photo reading), `backend/app/knowledge_base.py` `identify()` (exact match stub until slice 3) |
+| GenAI Extraction Service | OCR (Claude vision) → Translation → Dish Identification | `backend/app/vision.py` (photo reading), `backend/app/knowledge_base.py` `identify()` (fuzzy match + confidence formula) |
 | Knowledge / Fact Store | Dish Knowledge Base | `data/dishes.json` |
 | Policy Engine | Confidence & Routing Engine (70% gate) | `backend/app/routing.py` |
 | GenAI Report Service | Description Generation + Result Composer | `backend/app/main.py` `identify_dish()` (slice 1: KB description) |
@@ -41,6 +41,11 @@ C = 0.3 × R  +  0.5 × M  +  0.2 × G
 | G | Match margin | min(1, (best − second best) / 15) |
 
 - **Hard floor:** M < 0.60 → C = 0 (no match), whatever R and G are.
+- **M in detail** (`knowledge_base.name_similarity`): text is lowercased, punctuation removed, and accents stripped from Latin text only (Thai, Greek, etc. keep their marks). M is the higher of RapidFuzz `ratio` and `token_sort_ratio` against each name and alias. Two rules handle menu wording (CL-12):
+  - input contains every word of a dish name plus extra words ("Toko Tonkotsu Ramen") → at least 0.90;
+  - input is only part of a longer name ("chicken" vs "chicken mole") → capped at 0.60, so a vague word can't win on match alone.
+- **G:** the second-best score comes from a *different* dish, so aliases of the same dish don't lower the margin.
+- Every result carries `confidence_breakdown` {R, M, G} so a score can be audited.
 - **Routing:** C ≥ threshold (default 0.70) → "Likely match — please review"; otherwise → clarification.
 - **Retry limit:** 2. After that → fallback: "Ask your server."
 
@@ -58,5 +63,5 @@ The browser talks **only** to the API Gateway. Only the backend calls the Claude
 `vision.py` sends the photo to Claude with a fixed JSON output format: `found_dish_name`, `dish_name`, `legibility`, `script`, `language`. Server-side fallbacks are on, so if the model declines, a fallback model answers.
 
 - Unusable reading (nothing found, or "illegible") → clarify `unreadable_photo` (the A2 "retake photo" rule).
-- Legibility maps to R in the confidence formula: clear 1.0 · partly legible 0.6 · illegible 0.2 (used from slice 3).
+- Legibility maps to R in the confidence formula: clear 1.0 · partly legible 0.6 · illegible 0.2.
 - The photo is resized on the phone (max 1600 px, JPEG) and never stored on the server.

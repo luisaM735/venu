@@ -50,7 +50,7 @@ photo / typed name → read text → translate (if needed) → match dish → co
 | Diner rejects result → retry | ✅ Slice 1 | ✅ |
 | Unresolvable dish → fallback to staff | ✅ Slice 1 | ✅ Slice 2 |
 
-> **Current limits:** a 4-dish fixture knowledge base with exact/alias matching (confidence is 100% or no match), no dish photos, and no translation yet. Later slices add fuzzy matching with the confidence formula, dish images, AI descriptions, and translation.
+> **Current limits:** a 51-dish knowledge base with fuzzy matching and the confidence formula (slice 3). No dish photos, AI descriptions, or translation yet; those come in later slices.
 
 <p align="center">
   <img src="docs/images/slice2-2-photo-result.jpg" width="200" alt="Result from a menu photo">

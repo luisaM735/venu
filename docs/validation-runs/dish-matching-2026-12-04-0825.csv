@@ -1,0 +1,81 @@
+input,expected_dish_id,category,note,got_dish_id,confidence,R,M,G,route,correct,confident_wrong,top_guess_right
+Pad Thai,pad-thai,exact,,pad-thai,1.0,1.0,1.0,1.0,result,True,False,True
+Coq au vin,coq-au-vin,exact,,coq-au-vin,1.0,1.0,1.0,1.0,result,True,False,True
+Bibimbap,bibimbap,exact,,bibimbap,1.0,1.0,1.0,1.0,result,True,False,True
+Ceviche,ceviche,exact,,ceviche,1.0,1.0,1.0,1.0,result,True,False,True
+Goulash,goulash,exact,,goulash,1.0,1.0,1.0,1.0,result,True,False,True
+Feijoada,feijoada,exact,,feijoada,1.0,1.0,1.0,1.0,result,True,False,True
+Okonomiyaki,okonomiyaki,exact,,okonomiyaki,1.0,1.0,1.0,1.0,result,True,False,True
+Baklava,baklava,exact,,baklava,1.0,1.0,1.0,1.0,result,True,False,True
+phat thai,pad-thai,alias,,pad-thai,1.0,1.0,1.0,1.0,result,True,False,True
+murgh makhani,butter-chicken,alias,,butter-chicken,1.0,1.0,1.0,1.0,result,True,False,True
+soup dumplings,xiaolongbao,alias,,xiaolongbao,1.0,1.0,1.0,1.0,result,True,False,True
+houmous,hummus,alias,,hummus,1.0,1.0,1.0,1.0,result,True,False,True
+ossobuco,osso-buco,alias,,osso-buco,1.0,1.0,1.0,1.0,result,True,False,True
+fennel salami,finocchiona,alias,,finocchiona,1.0,1.0,1.0,1.0,result,True,False,True
+quesabirria,birria,alias,,birria,1.0,1.0,1.0,1.0,result,True,False,True
+spinach pie,spanakopita,alias,,spanakopita,1.0,1.0,1.0,1.0,result,True,False,True
+pad tai,pad-thai,typo,,pad-thai,0.9667,1.0,0.9333,1.0,result,True,False,True
+shaksuka,shakshuka,typo,,shakshuka,0.9706,1.0,0.9412,1.0,result,True,False,True
+coc au vin,coq-au-vin,typo,,coq-au-vin,0.95,1.0,0.9,1.0,result,True,False,True
+bibimbab,bibimbap,typo,,bibimbap,0.9375,1.0,0.875,1.0,result,True,False,True
+cerviche,ceviche,typo,,ceviche,0.9667,1.0,0.9333,1.0,result,True,False,True
+goulasch,goulash,typo,,goulash,0.9667,1.0,0.9333,1.0,result,True,False,True
+tirimisu,tiramisu,typo,,tiramisu,0.9375,1.0,0.875,1.0,result,True,False,True
+paela,paella,typo,,paella,0.9546,1.0,0.9091,1.0,result,True,False,True
+gazpaccho,gazpacho,typo,,gazpacho,0.9706,1.0,0.9412,1.0,result,True,False,True
+risoto,risotto,typo,,risotto,0.9615,1.0,0.9231,1.0,result,True,False,True
+poutin,poutine,typo,,poutine,0.9615,1.0,0.9231,1.0,result,True,False,True
+bakalava,baklava,typo,,baklava,0.9667,1.0,0.9333,1.0,result,True,False,True
+spanikopita,spanakopita,typo,,spanakopita,0.9546,1.0,0.9091,1.0,result,True,False,True
+okonomyaki,okonomiyaki,typo,,okonomiyaki,0.9762,1.0,0.9524,1.0,result,True,False,True
+xiao long bow,xiaolongbao,typo,,xiaolongbao,0.9615,1.0,0.9231,1.0,result,True,False,True
+chiken tikka masala,chicken-tikka-masala,typo,,chicken-tikka-masala,0.9872,1.0,0.9744,1.0,result,True,False,True
+buter chicken,butter-chicken,typo,,butter-chicken,0.9815,1.0,0.963,1.0,result,True,False,True
+jambalya,jambalaya,typo,,jambalaya,0.9706,1.0,0.9412,1.0,result,True,False,True
+pupsa,pupusa,typo,,pupusa,0.9546,1.0,0.9091,1.0,result,True,False,True
+borsht,borscht,typo,,borscht,0.9615,1.0,0.9231,1.0,result,True,False,True
+schnitzle,wiener-schnitzel,typo,,wiener-schnitzel,0.9445,1.0,0.8889,1.0,result,True,False,True
+lomo saltdo,lomo-saltado,typo,,lomo-saltado,0.9783,1.0,0.9565,1.0,result,True,False,True
+CRÈME BRÛLÉE,creme-brulee,case_accent,,creme-brulee,1.0,1.0,1.0,1.0,result,True,False,True
+creme brulee,creme-brulee,case_accent,,creme-brulee,1.0,1.0,1.0,1.0,result,True,False,True
+PAO DE QUEIJO,pao-de-queijo,case_accent,,pao-de-queijo,1.0,1.0,1.0,1.0,result,True,False,True
+banh mi,banh-mi,case_accent,,banh-mi,1.0,1.0,1.0,1.0,result,True,False,True
+TIRAMISÙ,tiramisu,case_accent,,tiramisu,1.0,1.0,1.0,1.0,result,True,False,True
+ผัดไทย,pad-thai,native_script,,pad-thai,1.0,1.0,1.0,1.0,result,True,False,True
+ลาบ,larb,native_script,,larb,1.0,1.0,1.0,1.0,result,True,False,True
+ต้มยำ,tom-yum,native_script,,tom-yum,1.0,1.0,1.0,1.0,result,True,False,True
+麻婆豆腐,mapo-tofu,native_script,,mapo-tofu,1.0,1.0,1.0,1.0,result,True,False,True
+小笼包,xiaolongbao,native_script,,xiaolongbao,1.0,1.0,1.0,1.0,result,True,False,True
+김치찌개,kimchi-jjigae,native_script,,kimchi-jjigae,1.0,1.0,1.0,1.0,result,True,False,True
+비빔밥,bibimbap,native_script,,bibimbap,1.0,1.0,1.0,1.0,result,True,False,True
+Μουσακάς,moussaka,native_script,,moussaka,1.0,1.0,1.0,1.0,result,True,False,True
+борщ,borscht,native_script,,borscht,1.0,1.0,1.0,1.0,result,True,False,True
+お好み焼き,okonomiyaki,native_script,,okonomiyaki,1.0,1.0,1.0,1.0,result,True,False,True
+PAPPARDELLE AL RAGÙ DI CINGHIALE,pappardelle-al-cinghiale,menu_text,from real photo eataly.jpg,pappardelle-al-cinghiale,1.0,1.0,1.0,1.0,result,True,False,True
+FINOCCHIONA,finocchiona,menu_text,from real photo elisabettas.jpg,finocchiona,1.0,1.0,1.0,1.0,result,True,False,True
+WON TON MEIN,wonton-noodles,menu_text,from real photo lemongrass.jpg,wonton-noodles,1.0,1.0,1.0,1.0,result,True,False,True
+SHIRO EBI NIGIRI,nigiri,menu_text,from real photo moody-tongue-sushi.png,nigiri,0.95,1.0,0.9,1.0,result,True,False,True
+TOKO TONKOTSU RAMEN,tonkotsu-ramen,menu_text,from real photo ramen-lab.jpg,tonkotsu-ramen,0.95,1.0,0.9,1.0,result,True,False,True
+Arepa de queso,arepa,menu_text,from real photo rinconcito-colombiano.jpg,arepa,1.0,1.0,1.0,1.0,result,True,False,True
+JOOMBALAYA SHRIMP & CHICKEN,jambalaya,menu_text,from real photo utiki.jpg,jambalaya,0.9737,1.0,0.9474,1.0,result,True,False,True
+QUESO BIRRIA,birria,menu_text,from real photo zips.jpg,birria,1.0,1.0,1.0,1.0,result,True,False,True
+Seafood Paella Valenciana,paella,menu_text,,paella,0.95,1.0,0.9,1.0,result,True,False,True
+Classic Poutine,poutine,menu_text,,poutine,0.95,1.0,0.9,1.0,result,True,False,True
+Grandma's Pierogi,pierogi,menu_text,,pierogi,0.95,1.0,0.9,1.0,result,True,False,True
+Spicy Tom Yum Goong,tom-yum,menu_text,,tom-yum,0.95,1.0,0.9,1.0,result,True,False,True
+Chicken Biryani,biryani,menu_text,,biryani,0.95,1.0,0.9,1.0,result,True,False,True
+BLACKENED MAHI MAHI,,not_in_kb,from real photo moxies.jpg,,0.0,,,,no_match,True,False,False
+GALINI STUFFED SOLE,,not_in_kb,from real photo galini-greek-restaurant.jpg,,0.0,,,,no_match,True,False,False
+Moonlight Dragon Bowl,,not_in_kb,fictitious (FR-11),,0.0,,,,no_match,True,False,False
+Cheeseburger,,not_in_kb,,pao-de-queijo,0.875,1.0,0.75,1.0,result,False,True,False
+Margherita Pizza,,not_in_kb,,,0.0,,,,no_match,True,False,False
+Caesar Salad,,not_in_kb,,,0.0,,,,no_match,True,False,False
+Fish and Chips,,not_in_kb,,,0.0,,,,no_match,True,False,False
+Pancakes,,not_in_kb,,,0.0,,,,no_match,True,False,False
+Lasagna,,not_in_kb,,,0.0,,,,no_match,True,False,False
+Sushi Burrito,,not_in_kb,,nigiri,0.7267,1.0,0.64,0.5333,result,False,True,False
+chicken,,vague,matches several dishes,butter-chicken,0.6,1.0,0.6,0.0,clarify,True,False,False
+noodles,,vague,,pho,0.6159,1.0,0.6087,0.058,clarify,True,False,False
+rice,,vague,,,0.0,,,,no_match,True,False,False
+soup,,vague,,,0.0,,,,no_match,True,False,False
