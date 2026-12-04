@@ -141,7 +141,7 @@ def test_clear_photo_reading_gives_full_r():
     body = photo_lookup("Shakshuka", "clear")
     assert body["outcome"] == "result"
     assert body["confidence"] == 1.0
-    assert body["confidence_breakdown"] == {"read_quality": 1.0, "name_match": 1.0, "margin": 1.0}
+    assert body["confidence_breakdown"] == {"read_quality": 1.0, "name_match": 1.0, "margin": 1.0, "matched_on": "original"}
 
 
 def test_partly_legible_reading_lowers_confidence():

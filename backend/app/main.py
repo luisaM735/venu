@@ -26,8 +26,10 @@ from .schemas import (
     IdentifyResponse,
     PhotoReadInfo,
     SourceRef,
+    TranslationInfo,
 )
 from .sessions import SessionState, store
+from .translation import ClaudeTranslator, Translation, TranslationError, TranslationService
 from .vision import (
     ALLOWED_MEDIA_TYPES,
     MAX_PHOTO_BYTES,
@@ -74,6 +76,35 @@ def get_photo_reader() -> PhotoReader:
         raise HTTPException(status_code=503, detail="Photo reading isn't set up. Type the dish name instead.") from e
 
 
+_translation_service: TranslationService | None = None
+
+
+def get_translation_service() -> TranslationService:
+    """One shared service so its cache (the offline fallback) lasts across requests.
+    Without a key it still works: every translation comes back "unavailable"."""
+    global _translation_service
+    if _translation_service is None:
+        try:
+            translator = ClaudeTranslator(settings)
+        except TranslationError:
+            translator = None
+        _translation_service = TranslationService(translator)
+    return _translation_service
+
+
+def _translation_info(t: Translation | None) -> TranslationInfo | None:
+    if t is None:
+        return None
+    return TranslationInfo(
+        original=t.original,
+        source_language=t.source_language,
+        target_language=t.target_language,
+        translated_text=t.text,
+        quality=t.quality,
+        status=t.status,
+    )
+
+
 @app.get("/api/health")
 def health() -> dict:
     """Liveness check. Reports whether an AI key is configured, never the key itself."""
@@ -89,6 +120,7 @@ def _handle_failure(
     reason: str,
     best_guess: Candidate | None = None,
     read_info: PhotoReadInfo | None = None,
+    translation: TranslationInfo | None = None,
 ) -> ClarifyResponse | FallbackResponse:
     session.failures += 1
     step, retries_left = after_failure(session.failures)
@@ -101,6 +133,7 @@ def _handle_failure(
         retries_left=retries_left,
         best_guess=best_guess,
         read_from_photo=read_info,
+        translation=translation,
     )
 
 
@@ -112,7 +145,10 @@ def _open_session(session_id: str) -> SessionState:
 
 
 def _match_and_route(
-    session: SessionState, text: str, reading: PhotoReading | None = None
+    session: SessionState,
+    text: str,
+    reading: PhotoReading | None = None,
+    translation: Translation | None = None,
 ) -> IdentifyResponse:
     """Shared by typed and photo input: match → confidence gate → compose result."""
     read_info = (
@@ -122,14 +158,23 @@ def _match_and_route(
     )
 
     read_quality = reading.read_quality if reading else 1.0  # R: typed text is read perfectly
-    match = identify(text, read_quality=read_quality)
-    if match is None:
-        return _handle_failure(session, "no_match", read_info=read_info)
+    tr_info = _translation_info(translation)
 
-    breakdown = ConfidenceBreakdown(read_quality=match.read_quality, name_match=match.name_match, margin=match.margin)
+    # FR-04: match the name as written, and its translation if there is one; keep the better.
+    match, matched_on = identify(text, read_quality=read_quality), "original"
+    if translation and translation.translated and translation.text.casefold() != text.casefold():
+        alt = identify(translation.text, read_quality=read_quality)
+        if alt and (match is None or alt.confidence > match.confidence):
+            match, matched_on = alt, "translation"
+    if match is None:
+        return _handle_failure(session, "no_match", read_info=read_info, translation=tr_info)
+
+    breakdown = ConfidenceBreakdown(
+        read_quality=match.read_quality, name_match=match.name_match, margin=match.margin, matched_on=matched_on
+    )
     if route_by_confidence(match.confidence, settings.confidence_threshold) == "clarify":
         guess = Candidate(dish_name=match.dish.name, confidence=match.confidence, breakdown=breakdown)
-        return _handle_failure(session, "low_confidence", best_guess=guess, read_info=read_info)
+        return _handle_failure(session, "low_confidence", best_guess=guess, read_info=read_info, translation=tr_info)
 
     now = datetime.now(timezone.utc)
     result_id = uuid.uuid4().hex
@@ -137,6 +182,8 @@ def _match_and_route(
     dish = match.dish
 
     sources = [SourceRef(kind="knowledge_base", label=dish.source_label, url=dish.source_url)]
+    if translation and translation.translated:
+        sources.insert(0, SourceRef(kind="ai_model", label="Menu name translated by AI (Claude)"))
     if reading:
         sources.insert(0, SourceRef(kind="photo_reading", label=f"Dish name read from your photo by {reading.model}"))
 
@@ -155,13 +202,18 @@ def _match_and_route(
         generated_at=now,
         delete_after=now + timedelta(hours=settings.retention_hours),
         read_from_photo=read_info,
+        translation=tr_info,
     )
 
 
 @app.post("/api/identify", response_model=IdentifyResponse)
-def identify_dish(req: IdentifyRequest) -> IdentifyResponse:
+def identify_dish(
+    req: IdentifyRequest,
+    translator: Annotated[TranslationService, Depends(get_translation_service)],
+) -> IdentifyResponse:
     session = _open_session(req.session_id)
-    return _match_and_route(session, req.text)
+    translation = translator.translate(req.text, req.language)
+    return _match_and_route(session, req.text, translation=translation)
 
 
 @app.post("/api/identify-photo", response_model=IdentifyResponse)
@@ -169,6 +221,7 @@ def identify_photo(
     session_id: Annotated[str, Form(min_length=8, max_length=64)],
     photo: Annotated[UploadFile, File()],
     reader: Annotated[PhotoReader, Depends(get_photo_reader)],
+    translator: Annotated[TranslationService, Depends(get_translation_service)],
     language: Annotated[str, Form(min_length=2, max_length=8)] = "en",
 ) -> IdentifyResponse:
     session = _open_session(session_id)
@@ -197,7 +250,8 @@ def identify_photo(
         )
         return _handle_failure(session, "unreadable_photo", read_info=read_info)
 
-    return _match_and_route(session, reading.text, reading)
+    translation = translator.translate(reading.text, language, source_hint=reading.language)
+    return _match_and_route(session, reading.text, reading, translation)
 
 
 @app.post("/api/feedback", response_model=FeedbackResponse)

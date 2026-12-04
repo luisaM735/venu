@@ -65,6 +65,19 @@ class ConfidenceBreakdown(BaseModel):
     read_quality: float  # R
     name_match: float  # M
     margin: float  # G
+    matched_on: Literal["original", "translation"] = "original"
+
+
+class TranslationInfo(BaseModel):
+    """FR-03: what the menu name means in the diner's language, and how it was produced."""
+    original: str
+    source_language: str  # ISO 639-1, or "unknown"
+    target_language: str
+    translated_text: str
+    quality: Literal["high", "medium", "low"] | None
+    # translated: fresh AI translation · cached: an earlier translation reused ·
+    # same_language: nothing to translate · unavailable: shown as written, flagged (§7.4)
+    status: Literal["translated", "cached", "same_language", "unavailable"]
 
 
 class Candidate(BaseModel):
@@ -100,6 +113,7 @@ class DishResult(BaseModel):
     generated_at: datetime
     delete_after: datetime  # NFR-01
     read_from_photo: PhotoReadInfo | None = None
+    translation: TranslationInfo | None = None
 
 
 class ClarifyResponse(BaseModel):
@@ -109,6 +123,7 @@ class ClarifyResponse(BaseModel):
     retries_left: int
     best_guess: Candidate | None = None
     read_from_photo: PhotoReadInfo | None = None
+    translation: TranslationInfo | None = None
     review_label: str = REVIEW_LABELS["best_guess"]
 
 
