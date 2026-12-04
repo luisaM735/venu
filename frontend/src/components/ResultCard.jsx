@@ -1,5 +1,6 @@
 import PhotoReading from './PhotoReading.jsx'
 import ReviewBadge from './ReviewBadge.jsx'
+import TranslationNote from './TranslationNote.jsx'
 
 const ORIGIN_LABELS = {
   knowledge_base: "From Venu's dish database",
@@ -16,6 +17,7 @@ export default function ResultCard({ result, onAccept, onReject, loading }) {
       <h2 id="dish-title">{result.dish_name}</h2>
       <p className="confidence">Match confidence: {percent}%</p>
       <PhotoReading reading={result.read_from_photo} />
+      <TranslationNote translation={result.translation} />
 
       {result.image_status === 'available' && result.image ? (
         <figure className="dish-photo">

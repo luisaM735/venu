@@ -53,7 +53,7 @@ body { margin: 0; background: var(--bg); }
 }
 
 .app-header h1 { margin: 8px 0 0; font-size: 2rem; color: var(--accent); }
-.tagline { margin: 0 0 16px; color: var(--muted); }
+.tagline { margin: 0 0 8px; color: var(--muted); }
 
 main { flex: 1; display: flex; flex-direction: column; gap: 12px; }
 
@@ -79,6 +79,33 @@ main { flex: 1; display: flex; flex-direction: column; gap: 12px; }
   overflow-wrap: anywhere;
 }
 .photo-reading strong { color: var(--text); }
+.translation {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.translation strong { color: var(--text); }
+.translation .origin { display: inline-block; margin-left: 2px; font-size: 0.7rem; }
+.translation.unavailable { font-style: italic; }
+
+.language-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.language-picker select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  min-height: 36px;
+}
 .loading { text-align: center; color: var(--muted); margin: 0; }
 .dish-input input {
   font-size: 1.1rem;

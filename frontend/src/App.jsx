@@ -6,6 +6,8 @@ import ResultCard from './components/ResultCard.jsx'
 import ClarifyPanel from './components/ClarifyPanel.jsx'
 import FallbackPanel from './components/FallbackPanel.jsx'
 import ConfirmedPanel from './components/ConfirmedPanel.jsx'
+import LanguagePicker from './components/LanguagePicker.jsx'
+import { initialLanguage, saveLanguage } from './languages.js'
 
 // Screens follow the backend `outcome` field:
 // input → result | clarify | fallback; result → confirmed | clarify | fallback
@@ -16,6 +18,12 @@ export default function App() {
   const [loading, setLoading] = useState(false)
   const [loadingText, setLoadingText] = useState('')
   const [error, setError] = useState(null)
+  const [language, setLanguage] = useState(initialLanguage)
+
+  function changeLanguage(code) {
+    setLanguage(code)
+    saveLanguage(code)
+  }
 
   async function run(action, message = 'Looking it up…') {
     setLoading(true)
@@ -32,11 +40,11 @@ export default function App() {
     }
   }
 
-  const lookUp = (text) => run(() => identifyText(sessionId, text))
+  const lookUp = (text) => run(() => identifyText(sessionId, text, language))
   const lookUpPhoto = (file) =>
     run(async () => {
       const photo = await preparePhoto(file) // throws a friendly error before any upload
-      return identifyPhoto(sessionId, photo)
+      return identifyPhoto(sessionId, photo, language)
     }, 'Reading your photo…')
   const accept = () => run(() => sendFeedback(sessionId, lastResult.result_id, 'accept'))
   const reject = () => run(() => sendFeedback(sessionId, lastResult.result_id, 'reject'))
@@ -55,6 +63,7 @@ export default function App() {
       <header className="app-header">
         <h1>Venu</h1>
         <p className="tagline">Know what you're ordering.</p>
+        <LanguagePicker value={language} onChange={changeLanguage} disabled={loading} />
       </header>
 
       <main>

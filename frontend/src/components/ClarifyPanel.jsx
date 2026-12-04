@@ -1,6 +1,7 @@
 import DishInput from './DishInput.jsx'
 import PhotoReading from './PhotoReading.jsx'
 import ReviewBadge from './ReviewBadge.jsx'
+import TranslationNote from './TranslationNote.jsx'
 
 // FR-06: retry / rephrase / type, without restarting the whole flow.
 export default function ClarifyPanel({ clarify, onSubmit, onPhoto, onGiveUp, loading }) {
@@ -13,6 +14,7 @@ export default function ClarifyPanel({ clarify, onSubmit, onPhoto, onGiveUp, loa
         <h2>Let's double-check</h2>
         <p>{clarify.message}</p>
         <PhotoReading reading={clarify.read_from_photo} />
+        <TranslationNote translation={clarify.translation} />
         {clarify.best_guess && (
           <p className="best-guess">
             <ReviewBadge status="best_guess" label={clarify.review_label} />{' '}

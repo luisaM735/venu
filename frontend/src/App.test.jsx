@@ -159,3 +159,62 @@ describe('Venu flow', () => {
     expect(screen.getByRole('button', { name: /look it up/i })).toBeDisabled()
   })
 })
+
+describe('Translation (FR-03)', () => {
+  beforeEach(() => {
+    vi.unstubAllGlobals()
+    localStorage.clear()
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  const translated = (over = {}) => ({
+    ...RESULT,
+    dish_name: 'Pappardelle al cinghiale',
+    translation: {
+      original: 'Pappardelle al ragù di cinghiale',
+      source_language: 'it',
+      target_language: 'en',
+      translated_text: 'Pappardelle with wild boar ragù',
+      quality: 'high',
+      status: 'translated',
+      ...over,
+    },
+  })
+
+  it('shows what the menu name means, labeled as an AI translation', async () => {
+    mockResponses(translated())
+    const user = userEvent.setup()
+    render(<App />)
+    await lookUp(user, 'Pappardelle al ragù di cinghiale')
+    expect(await screen.findByText(/Italian on the menu/)).toBeInTheDocument()
+    expect(screen.getByText('“Pappardelle with wild boar ragù”')).toBeInTheDocument()
+    expect(screen.getByText('AI translation')).toBeInTheDocument()
+  })
+
+  it('warns when the translation may be inexact', async () => {
+    mockResponses(translated({ quality: 'medium' }))
+    const user = userEvent.setup()
+    render(<App />)
+    await lookUp(user, 'x')
+    expect(await screen.findByText('AI translation, may be inexact')).toBeInTheDocument()
+  })
+
+  it('says so when no translation could be made', async () => {
+    mockResponses(translated({ status: 'unavailable', translated_text: 'Pappardelle al ragù di cinghiale', quality: null }))
+    const user = userEvent.setup()
+    render(<App />)
+    await lookUp(user, 'x')
+    expect(await screen.findByText(/couldn't translate the menu name/)).toBeInTheDocument()
+  })
+
+  it("sends the diner's chosen language and remembers it", async () => {
+    const fetchMock = mockResponses(RESULT)
+    const user = userEvent.setup()
+    render(<App />)
+    await user.selectOptions(screen.getByLabelText('Your language'), 'es')
+    await lookUp(user, 'pad thai')
+    await screen.findByRole('heading', { name: 'Pad Thai' })
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).language).toBe('es')
+    expect(localStorage.getItem('venu-language')).toBe('es')
+  })
+})
