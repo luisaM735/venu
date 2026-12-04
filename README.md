@@ -50,7 +50,7 @@ photo / typed name → read text → translate (if needed) → match dish → co
 | Diner rejects result → retry | ✅ Slice 1 | ✅ |
 | Unresolvable dish → fallback to staff | ✅ Slice 1 | ✅ Slice 2 |
 
-> **Current limits:** a 51-dish knowledge base with fuzzy matching and the confidence formula (slice 3). No dish photos, AI descriptions, or translation yet; those come in later slices.
+> **Current limits:** 51-dish knowledge base with fuzzy matching (slice 3); the menu name is translated into the diner's language (slice 4), but descriptions and app labels are English only. No dish photos or AI descriptions yet.
 
 <p align="center">
   <img src="docs/images/slice2-2-photo-result.jpg" width="200" alt="Result from a menu photo">

@@ -9,7 +9,7 @@ Results are recorded against the thresholds in the Solution Design Report §4. *
 | FR-01b | Handwritten / non-Latin upload set | 100% accepted | Synthetic set: 4/4 non-Latin (Thai, Chinese, Korean, Greek) + 5/5 handwriting-style fonts accepted ([run](validation-runs/photo-reading-synthetic-2026-12-04-0644.md)) | ✅ (synthetic) |
 | FR-02a | Labeled printed set, character accuracy | ≥ 95% | Synthetic: **100%** on 6. Real photos: **98.2%** on 9, 8/9 exact ([run](validation-runs/photo-reading-real-2026-12-04-0819.md)). Only miss: GALINI read as GARLIC on a dark photo, flagged "partly legible". `zips.jpg` was relabeled REVUELTA → QUESO BIRRIA after the first run ([0817](validation-runs/photo-reading-real-2026-12-04-0817.md), 87.1%) because the photo shows several dishes and both are on it | ✅ (small set; Latin only) |
 | FR-02b | Labeled handwritten / non-Latin set | ≥ 75% | **100%** on 4 non-Latin + 5 handwriting-style synthetic menus. Rendered fonts, not real handwriting | Partial |
-| FR-03 | Multi-language set, reviewer-judged | ≥ 90% | *TBD* | |
+| FR-03 | Multi-language set; translation matches a cited reference meaning (CL-16) | ≥ 90% | **Language detection 25/25 (100%)** across 13 languages ([run](validation-runs/translation-2026-12-04-1116.md)). **Translation vs. reference: to check** — 22 rows have a cited reference (Wikipedia / Wiktionary); mark `matches_reference` y/n in the run CSV, then `scripts/eval_translation.py --score` | Partial |
 | FR-04 | Labeled dish-name set | ≥ 85% correct | **66/66 = 100%** of known-dish inputs shown as the right likely match (exact, alias, 22 typos, accents, 10 native-script, 13 menu-style incl. the real-photo readings). **2 of 14** not-in-database inputs shown as a wrong likely match: Cheeseburger → Pão de queijo (88%), Sushi Burrito → Nigiri (73%) ([run](validation-runs/dish-matching-2026-12-04-0825.md)) | ✅ (target) · ⚠️ 2 confident wrong |
 | FR-05 | Boundary tests at 69 / 70 / 71% and hard floor | 100% routed correctly | Routing 6/6 (`test_routing.py`). Formula at C = 0.69 / 0.70 / 0.71 routes clarify / result / result; M below 0.60 gives C = 0 whatever R and G (`test_matching.py`). Photo legibility lowers C through R (end-to-end API tests) | ✅ |
 | FR-06 | Poor photo → manual entry | Recovers | Unreadable photo → typed name → result in the same lookup (`test_photo_then_typed_retry_shares_the_retry_count`, live walkthrough slice 2) | ✅ |
@@ -37,7 +37,7 @@ Results are recorded against the thresholds in the Solution Design Report §4. *
 | NFR-06 | Label never says confirmed before Accept | ✅ API test + UI test `never shows "Confirmed by you" until the diner accepts` |
 | NFR-10 / NFR-13 | Origin tag shown; disclaimer is a separate block | ✅ UI test checks both |
 | NFR-11 / NFR-12 | Advisory only; diner can reject at any point | ✅ No order action exists; reject always available |
-| NFR-08 | 95th percentile response time ≤ 5 s | Photo reading alone: median 1.8 s, 95th percentile 2.5 s, max 3.1 s over 17 photos (synthetic run). Full result incl. image + AI description: *slices 5–6* |
+| NFR-08 | 95th percentile response time ≤ 5 s | Photo reading alone: median 1.8 s, 95th percentile 2.5 s, max 3.1 s over 17 photos (synthetic run). Translation adds median 1.55 s, max 2.1 s (25 names); photo + translation together is about 3.5 s typical. Full result incl. image + AI description: *slices 5–6* |
 | NFR-01 | Photo not kept | ✅ Photo held in memory for one request only; never written to disk or logged (`main.identify_photo`, `vision.py`) |
 | … | | |
 
@@ -47,6 +47,7 @@ Results are recorded against the thresholds in the Solution Design Report §4. *
 | Corrupt upload | Re-prompt, no backend call | ✅ Phone rejects non-images before upload (UI test); server rejects empty / non-image / too-large files before any AI call, without using a try (`test_bad_upload_rejected_without_calling_reader`) |
 | Read quality "illegible" | Ask to retake photo | ✅ Blank + heavily blurred synthetic photos → no name, "illegible" (no guessing). Live walkthrough `slice2-3` shows "Retake photo" |
 | Image provider down | Description-only, "photo unavailable" | *TBD* |
+| Translation provider down | Cached translation, else untranslated + flagged | ✅ `test_outage_falls_back_to_cache`, `test_outage_without_cache_passes_text_through_flagged`; dish still identified |
 | AI provider down | Stored KB description, labeled | Photo reading down → friendly 503 "Type the dish name instead", retry not used (`test_reading_service_down_returns_503_and_keeps_retries`). Description fallback: *slice 6* |
 
 ### Slice 2 photo walkthrough (2026-12-04, 375×812, real Claude API)
@@ -66,6 +67,15 @@ A menu-style photo was drawn in the page and passed to the photo input (the syst
 | Type `chiken tikka masala` | Chicken tikka masala, "Likely match — please review", 99% | `images/slice3-1-typo-match.jpg` |
 | Type `chicken` (new lookup) | "Let's double-check", **Best guess — please confirm: Butter chicken (60%)**, 2 tries left | `images/slice3-2-vague-best-guess.jpg` |
 | Browser console | No errors | — |
+
+### Slice 4 walkthrough (2026-12-04, 375×812, real Claude API)
+| Step | Observed | Screenshot |
+|---|---|---|
+| Type `Pappardelle al ragù di cinghiale` (diner: English) | Result + "Italian on the menu: … means **Pappardelle with wild boar ragù**", labeled AI translation; Sources (2) | `images/slice4-1-italian-translated.jpg` |
+| Pick Español, type `Blackened Mahi Mahi` | Not in the dish database → clarify, but the diner still sees "**Mahi mahi ennegrecido (a la cajún)**" | `images/slice4-2-spanish-diner.jpg` |
+| Browser console | No errors | — |
+
+Unit/API tests cover the fallbacks without the real API: cached translation during an outage, untranslated + flagged when nothing is cached, no key configured, and matching on the translation when it matches better (`test_translation.py`, 16 tests).
 
 ### Dish-matching test set
 - `data/test-sets/dish-matching/labels.csv`, 80 inputs, written **before** the first run. Runs locally with no AI calls: `backend/.venv/bin/python scripts/eval_dish_matching.py`.

@@ -7,7 +7,7 @@ Venu is a **Document Intelligence Agentic AI Pipeline** (CEN 4010 canonical arch
 |---|---|---|
 | API / CLI Ingestion | Mobile web client + API Gateway | `frontend/src/api.js`, `backend/app/main.py` |
 | Document Store | Session & Privacy Manager (short-lived input store) | `backend/app/sessions.py` (slice 1: retry counter only) |
-| GenAI Extraction Service | OCR (Claude vision) → Translation → Dish Identification | `backend/app/vision.py` (photo reading), `backend/app/knowledge_base.py` `identify()` (fuzzy match + confidence formula) |
+| GenAI Extraction Service | OCR (Claude vision) → Translation → Dish Identification | `backend/app/vision.py` (photo reading), `backend/app/translation.py` (language detection + translation), `backend/app/knowledge_base.py` `identify()` (fuzzy match + confidence formula) |
 | Knowledge / Fact Store | Dish Knowledge Base | `data/dishes.json` |
 | Policy Engine | Confidence & Routing Engine (70% gate) | `backend/app/routing.py` |
 | GenAI Report Service | Description Generation + Result Composer | `backend/app/main.py` `identify_dish()` (slice 1: KB description) |
@@ -19,7 +19,7 @@ Defined in `backend/app/schemas.py`; live docs at `http://localhost:8000/docs`.
 
 | Endpoint | Request | Response `outcome` |
 |---|---|---|
-| `POST /api/identify` | `session_id`, `input_type` (`text`), `text`, `language` | `result` · `clarify` · `fallback` |
+| `POST /api/identify` | `session_id`, `input_type` (`text`), `text`, `language` (diner's language) | `result` · `clarify` · `fallback`; `result`/`clarify` include `translation` |
 | `POST /api/identify-photo` | multipart: `session_id`, `photo`, `language` | `result` · `clarify` (incl. `unreadable_photo`) · `fallback`; 400/413/415 bad file, 503 reading unavailable |
 | `POST /api/feedback` | `session_id`, `result_id`, `verdict` (`accept`/`reject`) | `confirmed` · `clarify` · `fallback` |
 | `GET /api/health` | — | `status`, `version`, `ai_configured` |
@@ -55,6 +55,15 @@ C = 0.3 × R  +  0.5 × M  +  0.2 × G
 | C ≥ 70%, not yet reviewed | Likely match — please review |
 | C < 70% | Best guess — please confirm |
 | Diner tapped Accept | Confirmed by you |
+
+## Translation Service (FR-03)
+`translation.py` asks Claude for the dish name's source language (ISO 639-1), its meaning in the diner's language, and a quality rating (high / medium / low), using a fixed JSON output format.
+
+- **Skipped** when the photo reading already says the name is in the diner's language.
+- **Matching:** the name is matched as written *and* as translated; the better match wins (`confidence_breakdown.matched_on`).
+- **Fallback (A2 §7.4):** each translation is cached in memory (up to 500, per target language). If the provider is down, a cached translation is reused (`status: cached`); with none cached, the name is passed on untranslated and flagged (`status: unavailable`). The dish can still be identified either way.
+- The diner sees the translation labeled **"AI translation"** (plus "may be inexact" for medium/low quality), and the result's sources credit the AI translation (NFR-05, NFR-10).
+- The diner's language is picked on the phone and remembered in the browser. The app's own buttons and labels are still English only.
 
 ## Allowed interactions (NFR-03, NFR-04)
 The browser talks **only** to the API Gateway. Only the backend calls the Claude API and the image provider. No key ever reaches the client.

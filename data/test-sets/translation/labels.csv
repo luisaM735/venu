@@ -1,0 +1,26 @@
+input,target_language,expected_source_language,reference_meaning,reference_url,note
+Pappardelle al ragù di cinghiale,en,it,pappardelle (wide pasta) with wild boar ragù,https://en.wiktionary.org/wiki/cinghiale,from real photo eataly.jpg
+Pollo alla cacciatora,en,it,hunter-style chicken (chicken cacciatore),https://en.wikipedia.org/wiki/Cacciatore,
+Coq au vin,en,fr,rooster (chicken) in wine,https://en.wikipedia.org/wiki/Coq_au_vin,
+Soupe à l'oignon gratinée,en,fr,onion soup topped with browned cheese (au gratin),https://en.wikipedia.org/wiki/French_onion_soup,
+Arepa de queso,en,es,cheese arepa,https://en.wikipedia.org/wiki/Arepa,from real photo rinconcito-colombiano.jpg
+Pulpo a la gallega,en,es,Galician-style octopus,https://en.wikipedia.org/wiki/Pulpo_a_la_gallega,
+Pão de queijo,en,pt,cheese bread,https://en.wikipedia.org/wiki/P%C3%A3o_de_queijo,
+Bacalhau à Brás,en,pt,salt cod in the style of Brás,https://en.wikipedia.org/wiki/Bacalhau_%C3%A0_Br%C3%A1s,
+Kartoffelpuffer mit Apfelmus,en,de,potato pancakes with applesauce,https://en.wikipedia.org/wiki/Potato_pancake,
+ลาบ,en,th,larb (minced meat salad),https://en.wikipedia.org/wiki/Larb,
+ต้มยำกุ้ง,en,th,tom yum with shrimp (hot and sour shrimp soup),https://en.wikipedia.org/wiki/Tom_yum,
+麻婆豆腐,en,zh,"mapo tofu (""pockmarked old woman's tofu"")",https://en.wikipedia.org/wiki/Mapo_tofu,
+小笼包,en,zh,"xiaolongbao (small steamer-basket buns, soup dumplings)",https://en.wikipedia.org/wiki/Xiaolongbao,
+김치찌개,en,ko,kimchi stew,https://en.wikipedia.org/wiki/Kimchi-jjigae,
+비빔밥,en,ko,bibimbap (mixed rice),https://en.wikipedia.org/wiki/Bibimbap,
+お好み焼き,en,ja,"okonomiyaki (""grilled as you like it""; savory pancake)",https://en.wikipedia.org/wiki/Okonomiyaki,
+親子丼,en,ja,"oyakodon (""parent-and-child"" rice bowl: chicken and egg)",https://en.wikipedia.org/wiki/Oyakodon,
+Μουσακάς,en,el,moussaka,https://en.wikipedia.org/wiki/Moussaka,
+Χωριάτικη σαλάτα,en,el,village salad (Greek salad),https://en.wikipedia.org/wiki/Greek_salad,
+Phở bò tái,en,vi,pho with rare beef,https://en.wikipedia.org/wiki/Ph%E1%BB%9F,
+борщ,en,ru,borscht,https://en.wikipedia.org/wiki/Borscht,
+Blackened Mahi Mahi,es,en,,,from real photo moxies.jpg; diner reads Spanish; not scored: no reference in the diner's language
+Shrimp and grits,es,en,,,diner reads Spanish; not scored: no reference in the diner's language
+Fish and chips,fr,en,,,diner reads French; not scored: no reference in the diner's language
+Pad Thai,en,th,Thai-style stir-fried noodles,https://en.wikipedia.org/wiki/Pad_thai,romanized Thai name
