@@ -7,11 +7,12 @@ Venu is a **Document Intelligence Agentic AI Pipeline** (CEN 4010 canonical arch
 |---|---|---|
 | API / CLI Ingestion | Mobile web client + API Gateway | `frontend/src/api.js`, `backend/app/main.py` |
 | Document Store | Session & Privacy Manager (short-lived input store) | `backend/app/sessions.py` (slice 1: retry counter only) |
-| GenAI Extraction Service | OCR (Claude vision) → Translation → Dish Identification | `backend/app/knowledge_base.py` `identify()` (slice 1: exact match stub) |
+| GenAI Extraction Service | OCR (Claude vision) → Translation → Dish Identification | `backend/app/vision.py` (photo reading), `backend/app/knowledge_base.py` `identify()` (exact match stub until slice 3) |
 | Knowledge / Fact Store | Dish Knowledge Base | `data/dishes.json` |
 | Policy Engine | Confidence & Routing Engine (70% gate) | `backend/app/routing.py` |
 | GenAI Report Service | Description Generation + Result Composer | `backend/app/main.py` `identify_dish()` (slice 1: KB description) |
 | Human Review Workbench | Result screen: Accept / Reject / Retry / Type it | `frontend/src/components/` |
+| Authorized Decision Maker | The diner; restaurant staff on fallback | — |
 
 ## Gateway contract
 Defined in `backend/app/schemas.py`; live docs at `http://localhost:8000/docs`.
@@ -19,11 +20,11 @@ Defined in `backend/app/schemas.py`; live docs at `http://localhost:8000/docs`.
 | Endpoint | Request | Response `outcome` |
 |---|---|---|
 | `POST /api/identify` | `session_id`, `input_type` (`text`), `text`, `language` | `result` · `clarify` · `fallback` |
+| `POST /api/identify-photo` | multipart: `session_id`, `photo`, `language` | `result` · `clarify` (incl. `unreadable_photo`) · `fallback`; 400/413/415 bad file, 503 reading unavailable |
 | `POST /api/feedback` | `session_id`, `result_id`, `verdict` (`accept`/`reject`) | `confirmed` · `clarify` · `fallback` |
 | `GET /api/health` | — | `status`, `version`, `ai_configured` |
 
 One `session_id` = one dish lookup. Accepting or reaching the fallback closes the session (`409` if reused).
-| Authorized Decision Maker | The diner; restaurant staff on fallback | — |
 
 ![Solution architecture](images/solution_architecture.png)
 
@@ -52,3 +53,10 @@ C = 0.3 × R  +  0.5 × M  +  0.2 × G
 
 ## Allowed interactions (NFR-03, NFR-04)
 The browser talks **only** to the API Gateway. Only the backend calls the Claude API and the image provider. No key ever reaches the client.
+
+## Photo reading (OCR Service)
+`vision.py` sends the photo to Claude with a fixed JSON output format: `found_dish_name`, `dish_name`, `legibility`, `script`, `language`. Server-side fallbacks are on, so if the model declines, a fallback model answers.
+
+- Unusable reading (nothing found, or "illegible") → clarify `unreadable_photo` (the A2 "retake photo" rule).
+- Legibility maps to R in the confidence formula: clear 1.0 · partly legible 0.6 · illegible 0.2 (used from slice 3).
+- The photo is resized on the phone (max 1600 px, JPEG) and never stored on the server.

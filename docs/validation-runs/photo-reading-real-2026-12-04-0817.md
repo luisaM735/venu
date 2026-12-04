@@ -1,0 +1,23 @@
+# Photo reading run — real set — 2026-12-04-0817
+
+Model: `claude-opus-5-5` · photos: 10 · raw results: `photo-reading-real-2026-12-04-0817.csv`
+
+| Category | n | Mean char accuracy | Target | Meets target | Exact matches |
+|---|---|---|---|---|---|
+| printed_latin | 9 | 87.1% | 95% | ❌ | 7/9 |
+| handwritten | 1 | 100.0% | 75% | ✅ | 1/1 |
+
+Response time per photo: median 1.6s, 95th percentile 2.2s, max 2.2s.
+
+| File | Expected | Read | Char accuracy | Legibility | Seconds |
+|---|---|---|---|---|---|
+| eataly.jpg | PAPPARDELLE AL RAGÙ DI CINGHIALE | PAPPARDELLE AL RAGÙ DI CINGHIALE | 100% | clear | 2.23 |
+| elisabettas.jpg | FINOCCHIONA | FINOCCHIONA | 100% | clear | 1.65 |
+| galini-greek-restaurant.jpg | GALINI STUFFED SOLE | GARLIC STUFFED SOLE | 84% | partly_legible | 1.54 |
+| lemongrass.jpg | WON TON MEIN | WON TON MEIN | 100% | clear | 1.51 |
+| moody-tongue-sushi.png | SHIRO EBI NIGIRI | SHIRO EBI NIGIRI | 100% | clear | 1.51 |
+| moxies.jpg | BLACKENED MAHI MAHI | BLACKENED MAHI MAHI | 100% | clear | 1.89 |
+| ramen-lab.jpg | TOKO TONKOTSU RAMEN | TOKO TONKOTSU RAMEN | 100% | clear | 1.54 |
+| rinconcito-colombiano.jpg | Arepa de queso | Arepa de queso | 100% | clear | 1.64 |
+| utiki.jpg | JOOMBALAYA SHRIMP & CHICKEN | JOOMBALAYA SHRIMP & CHICKEN | 100% | clear | 1.63 |
+| zips.jpg | REVUELTA | QUESO BIRRIA | 0% | partly_legible | 1.71 |

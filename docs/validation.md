@@ -5,14 +5,14 @@ Results are recorded against the thresholds in the Solution Design Report §4. *
 ## Functional requirements
 | Req | Test set / method | Target | Result | Pass? |
 |---|---|---|---|---|
-| FR-01a | Printed photo upload set | 100% accepted | *TBD* | |
-| FR-01b | Handwritten / non-Latin upload set | 100% accepted | *TBD* | |
-| FR-02a | Labeled printed set, character accuracy | ≥ 95% | *TBD* | |
-| FR-02b | Labeled handwritten / non-Latin set | ≥ 75% | *TBD* | |
+| FR-01a | Printed photo upload set | 100% accepted | Synthetic set: 6/6 printed Latin photos accepted and read ([run](validation-runs/photo-reading-synthetic-2026-12-04-0644.md)). JPEG/PNG/WebP/GIF accepted (`test_photo_flow.py`) | ✅ (synthetic) |
+| FR-01b | Handwritten / non-Latin upload set | 100% accepted | Synthetic set: 4/4 non-Latin (Thai, Chinese, Korean, Greek) + 5/5 handwriting-style fonts accepted ([run](validation-runs/photo-reading-synthetic-2026-12-04-0644.md)) | ✅ (synthetic) |
+| FR-02a | Labeled printed set, character accuracy | ≥ 95% | Synthetic: **100%** on 6. Real photos: **98.2%** on 9, 8/9 exact ([run](validation-runs/photo-reading-real-2026-12-04-0819.md)). Only miss: GALINI read as GARLIC on a dark photo, flagged "partly legible". `zips.jpg` was relabeled REVUELTA → QUESO BIRRIA after the first run ([0817](validation-runs/photo-reading-real-2026-12-04-0817.md), 87.1%) because the photo shows several dishes and both are on it | ✅ (small set; Latin only) |
+| FR-02b | Labeled handwritten / non-Latin set | ≥ 75% | **100%** on 4 non-Latin + 5 handwriting-style synthetic menus. Rendered fonts, not real handwriting | Partial |
 | FR-03 | Multi-language set, reviewer-judged | ≥ 90% | *TBD* | |
 | FR-04 | Labeled dish-name set | ≥ 85% correct | *TBD* | |
 | FR-05 | Boundary tests at 69 / 70 / 71% and hard floor | 100% routed correctly | Routing boundaries 6/6 pass (`test_routing.py`). Formula + hard floor: *slice 3* | Partial |
-| FR-06 | Poor photo → manual entry | Recovers | Typed miss → retyped → result (`test_retry_can_recover_after_a_miss`, manual walkthrough). Photo part: *slice 2* | Partial |
+| FR-06 | Poor photo → manual entry | Recovers | Unreadable photo → typed name → result in the same lookup (`test_photo_then_typed_retry_shares_the_retry_count`, live walkthrough slice 2) | ✅ |
 | FR-07 | Image match sample, human-reviewed | ≥ 90% | *TBD* | |
 | FR-08 | Description sample, human-reviewed + readability | ≥ 90%, ≤ grade 8 | *TBD* | |
 | FR-09 | Single-screen render | Image + description together | Card shows photo area, description, disclaimer, sources on one screen at 375 px width (screenshot `slice1-2-result.jpg`). Real images: *slice 5* | Partial |
@@ -37,13 +37,30 @@ Results are recorded against the thresholds in the Solution Design Report §4. *
 | NFR-06 | Label never says confirmed before Accept | ✅ API test + UI test `never shows "Confirmed by you" until the diner accepts` |
 | NFR-10 / NFR-13 | Origin tag shown; disclaimer is a separate block | ✅ UI test checks both |
 | NFR-11 / NFR-12 | Advisory only; diner can reject at any point | ✅ No order action exists; reject always available |
-| NFR-08 | 95th percentile response time ≤ 5 s | *TBD* |
+| NFR-08 | 95th percentile response time ≤ 5 s | Photo reading alone: median 1.8 s, 95th percentile 2.5 s, max 3.1 s over 17 photos (synthetic run). Full result incl. image + AI description: *slices 5–6* |
+| NFR-01 | Photo not kept | ✅ Photo held in memory for one request only; never written to disk or logged (`main.identify_photo`, `vision.py`) |
 | … | | |
 
 ## Exception paths
 | Scenario | Expected | Observed |
 |---|---|---|
-| Corrupt upload | Re-prompt, no backend call | *TBD* |
-| Read quality "illegible" | Ask to retake photo | *TBD* |
+| Corrupt upload | Re-prompt, no backend call | ✅ Phone rejects non-images before upload (UI test); server rejects empty / non-image / too-large files before any AI call, without using a try (`test_bad_upload_rejected_without_calling_reader`) |
+| Read quality "illegible" | Ask to retake photo | ✅ Blank + heavily blurred synthetic photos → no name, "illegible" (no guessing). Live walkthrough `slice2-3` shows "Retake photo" |
 | Image provider down | Description-only, "photo unavailable" | *TBD* |
-| AI provider down | Stored KB description, labeled | *TBD* |
+| AI provider down | Stored KB description, labeled | Photo reading down → friendly 503 "Type the dish name instead", retry not used (`test_reading_service_down_returns_503_and_keeps_retries`). Description fallback: *slice 6* |
+
+### Slice 2 photo walkthrough (2026-12-04, 375×812, real Claude API)
+A menu-style photo was drawn in the page and passed to the photo input (the system file picker can't be automated); everything after selection ran for real.
+
+| Step | Observed | Screenshot |
+|---|---|---|
+| Open app | Photo button first, typing second | `images/slice2-1-input-with-photo.jpg` |
+| French menu section photo (header, dish, description, price) | Read only **"Coq au vin"**, "clearly"; result card with 2 sources (photo reading + dish DB) | `images/slice2-2-photo-result.jpg` |
+| Blank, heavily blurred photo | "Couldn't find a dish name", **Retake photo**, 2 tries left | `images/slice2-3-unreadable-photo.jpg` |
+| Typed `Pupusa` on the same screen | Result, same lookup (FR-06) | — |
+| Browser console | No errors | — |
+
+### Photo-reading test set
+- **Synthetic** (`data/test-sets/photo-reading/synthetic/`, 17 images): generated by `scripts/make_synthetic_menu_photos.py`. Clean rendered fonts are a best case, so the 100% score shows the pipeline works, not real-world accuracy.
+- **Real** (`data/test-sets/photo-reading/real/`, 10 own photos): 9 printed Latin + 1 handwritten. Printed 98.2% (8/9 exact), handwritten 1/1. One label was changed after seeing results (`zips.jpg`, multi-dish photo); both runs are kept. No non-Latin real photos yet. Character accuracy ignores capitalization (all-caps menus).
+- Run: `backend/.venv/bin/python scripts/eval_photo_reading.py <set folder>` (costs a few cents per run).

@@ -1,0 +1,18 @@
+file,expected_text,category,font,blur,rotation
+latin-01.jpg,Pad Thai,printed_latin,Georgia,0,0
+latin-02.jpg,Coq au vin,printed_latin,Didot,0,2
+latin-03.jpg,Shakshuka,printed_latin,Futura,0.6,-3
+latin-04.jpg,Pupusa,printed_latin,Baskerville,0,0
+latin-05.jpg,Crème brûlée,printed_latin,Times New Roman,0.8,4
+latin-06.jpg,Pão de queijo,printed_latin,Georgia Italic,0,-2
+nonlatin-01.jpg,ลาบ,printed_non_latin,Thonburi,0,0
+nonlatin-02.jpg,麻婆豆腐,printed_non_latin,Hiragino Sans GB,0,2
+nonlatin-03.jpg,김치찌개,printed_non_latin,AppleSDGothicNeo,0.5,-2
+nonlatin-04.jpg,Μουσακάς,printed_non_latin,Arial Unicode,0,3
+handstyle-01.jpg,Shakshuka,handwriting_style,Chalkduster,0.5,-2
+handstyle-02.jpg,Coq au vin,handwriting_style,Bradley Hand Bold,0,3
+handstyle-03.jpg,Pupusa,handwriting_style,Noteworthy,0,-4
+handstyle-04.jpg,Bouillabaisse,handwriting_style,SnellRoundhand,0.4,2
+handstyle-05.jpg,Pad Thai,handwriting_style,MarkerFelt,0.8,5
+negative-01.jpg,,negative,Georgia,0,0
+negative-02.jpg,,negative_blurred,Georgia,14,0

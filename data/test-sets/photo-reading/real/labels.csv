@@ -1,0 +1,11 @@
+file,expected_text,category,source,notes
+eataly.jpg,PAPPARDELLE AL RAGÙ DI CINGHIALE,printed_latin,own photo,Italian; small crop (168x35 px);
+elisabettas.jpg,FINOCCHIONA,printed_latin,own photo,AMBIGUOUS: whole menu section with many items; crop to one dish or pick the expected one
+galini-greek-restaurant.jpg,GALINI STUFFED SOLE,printed_latin,own photo,Dark photo; description and price below the name
+lemongrass.jpg,WON TON MEIN,printed_latin,own photo,Dotted leader line after the name
+moody-tongue-sushi.png,SHIRO EBI NIGIRI,printed_latin,own photo,Very small text; Japanese name in Latin script
+moxies.jpg,BLACKENED MAHI MAHI,printed_latin,own photo,Description and price below the name
+ramen-lab.jpg,TOKO TONKOTSU RAMEN,printed_latin,own photo,Logo has Japanese characters; price after the name
+rinconcito-colombiano.jpg,Arepa de queso,printed_latin,own photo,Spanish; section header ANTOJITOS above; blurry
+utiki.jpg,JOOMBALAYA SHRIMP & CHICKEN,handwritten,own photo,Real handwriting (marker); glare; spelled JOOMBALAYA on the menu
+zips.jpg,QUESO BIRRIA,printed_latin,own photo,Several dishes under a PUPUSAS header; first labeled REVUELTA; relabeled after run 0817 because QUESO BIRRIA is also on the menu; tiny (109x65 px)

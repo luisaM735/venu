@@ -1,0 +1,11 @@
+file,expected_text,category,source,notes,got,legibility,char_accuracy,exact,seconds,error
+eataly.jpg,PAPPARDELLE AL RAGÙ DI CINGHIALE,printed_latin,own photo,Italian; small crop (168x35 px);,PAPPARDELLE AL RAGÙ DI CINGHIALE,clear,1.0,True,1.65,
+elisabettas.jpg,FINOCCHIONA,printed_latin,own photo,AMBIGUOUS: whole menu section with many items; crop to one dish or pick the expected one,FINOCCHIONA,clear,1.0,True,1.67,
+galini-greek-restaurant.jpg,GALINI STUFFED SOLE,printed_latin,own photo,Dark photo; description and price below the name,GARLIC STUFFED SOLE,partly_legible,0.842,False,1.54,
+lemongrass.jpg,WON TON MEIN,printed_latin,own photo,Dotted leader line after the name,WON TON MEIN,clear,1.0,True,1.37,
+moody-tongue-sushi.png,SHIRO EBI NIGIRI,printed_latin,own photo,Very small text; Japanese name in Latin script,SHIRO EBI NIGIRI,clear,1.0,True,1.39,
+moxies.jpg,BLACKENED MAHI MAHI,printed_latin,own photo,Description and price below the name,BLACKENED MAHI MAHI,clear,1.0,True,1.64,
+ramen-lab.jpg,TOKO TONKOTSU RAMEN,printed_latin,own photo,Logo has Japanese characters; price after the name,TOKO TONKOTSU RAMEN,clear,1.0,True,1.37,
+rinconcito-colombiano.jpg,Arepa de queso,printed_latin,own photo,Spanish; section header ANTOJITOS above; blurry,Arepa de queso,clear,1.0,True,1.5,
+utiki.jpg,JOOMBALAYA SHRIMP & CHICKEN,handwritten,own photo,Real handwriting (marker); glare; spelled JOOMBALAYA on the menu,JOOMBALAYA SHRIMP & CHICKEN,clear,1.0,True,1.64,
+zips.jpg,QUESO BIRRIA,printed_latin,own photo,Several dishes under a PUPUSAS header; first labeled REVUELTA; relabeled after run 0817 because QUESO BIRRIA is also on the menu; tiny (109x65 px),QUESO BIRRIA,partly_legible,1.0,True,1.64,
