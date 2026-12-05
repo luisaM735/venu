@@ -76,6 +76,23 @@ C = 0.3 × R  +  0.5 × M  +  0.2 × G
 - **Cache:** one lookup per dish per server run (up to 500 dishes); "no licensed photo" is cached too, provider errors are not.
 - **What's sent:** only the article title. Requests name the app and its public repository, as Wikimedia's User-Agent policy requires. The phone loads the photo directly from Wikimedia (no referrer sent), so Wikimedia sees the diner's IP address, like any website image.
 
+## Description Generation (FR-08, NFR-07, NFR-10, NFR-13)
+`descriptions.py` asks Claude for a 3–4 sentence description in the **diner's language**, covering main ingredients, preparation, and flavor (CL-19, CL-20).
+
+- **Grounded:** the prompt contains the dish's Wikipedia introduction (fetched live, pronunciation guides removed) and the Knowledge Base entry, and says to use only facts found there. Both are marked as reference material, not instructions.
+- **Readable (NFR-07):** sentences under 15 words; cooking terms explained in a few words. English descriptions carry a Flesch-Kincaid grade (`description.reading_grade`). Output over 70 words is rejected.
+- **Labeled (NFR-10):** `description.origin` is `ai_generated` or `knowledge_base`; the card shows "AI-generated description" or "From Venu's dish database", and the sources add "Description written by AI (Claude) from …". The disclaimer is a separate field and block (NFR-13).
+- **Fallback (A2 §7.4):** AI down, too slow, or bad output → the stored Knowledge Base description, labeled as such. It is English, so a diner who picked another language sees "Shown in English: Venu couldn't write it in … right now."
+- **Cache:** per dish and language; failures aren't cached.
+
+## Response-time budget (NFR-08)
+Each request has a deadline: **4.5 s** after it starts (`VENU_RESPONSE_BUDGET_SECONDS`), including photo reading (CL-21).
+
+- When the name as written already clears the threshold, the photo and description start right away, alongside the translation, instead of after it.
+- The photo, the AI description, and (only when the name already matched as written) the translation are optional: if one isn't ready by the deadline, its fallback is used ("photo unavailable", stored description, name shown as written).
+- A late job keeps running and fills its cache, so the next lookup of that dish is instant.
+- A translation that's needed to identify the dish is always waited for.
+
 ## Allowed interactions (NFR-03, NFR-04)
 The browser talks **only** to the API Gateway. Only the backend calls the Claude API and the image provider. No key ever reaches the client.
 

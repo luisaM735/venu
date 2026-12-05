@@ -50,7 +50,7 @@ photo / typed name → read text → translate (if needed) → match dish → co
 | Diner rejects result → retry | ✅ Slice 1 | ✅ |
 | Unresolvable dish → fallback to staff | ✅ Slice 1 | ✅ Slice 2 |
 
-> **Current limits:** 51-dish knowledge base with fuzzy matching (slice 3); the menu name is translated into the diner's language (slice 4), but descriptions and app labels are English only. Dish photos come from Wikimedia Commons with author and license shown (slice 5); 1 of 51 dishes has no freely licensed photo. No AI descriptions yet.
+> **Current limits:** 51-dish knowledge base with fuzzy matching (slice 3); the menu name is translated into the diner's language (slice 4). Dish photos come from Wikimedia Commons with author and license shown (slice 5); 1 of 51 dishes has no freely licensed photo. AI descriptions are written from each dish's Wikipedia article in the diner's language (slice 6); the disclaimer and app labels are English only.
 
 <p align="center">
   <img src="docs/images/slice2-2-photo-result.jpg" width="200" alt="Result from a menu photo">
@@ -143,8 +143,14 @@ npm run dev
 
 ## Test
 ```bash
-cd backend && source .venv/bin/activate && pytest     # 126 tests, no API or network calls
-cd frontend && npm test                               # 16 tests
+cd backend && source .venv/bin/activate && pytest     # 147 tests, no API or network calls
+cd frontend && npm test                               # 18 tests
+```
+
+**AI descriptions (FR-08; calls the Claude API once per dish, well under $1 per run):**
+```bash
+backend/.venv/bin/python scripts/eval_descriptions.py
+backend/.venv/bin/python scripts/eval_descriptions.py --score docs/validation-runs/descriptions-<stamp>.csv
 ```
 
 **Dish photos (FR-07; free Wikimedia API, no key):**

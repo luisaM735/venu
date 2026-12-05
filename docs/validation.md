@@ -14,7 +14,7 @@ Results are recorded against the thresholds in the Solution Design Report §4. *
 | FR-05 | Boundary tests at 69 / 70 / 71% and hard floor | 100% routed correctly | Routing 6/6 (`test_routing.py`). Formula at C = 0.69 / 0.70 / 0.71 routes clarify / result / result; M below 0.60 gives C = 0 whatever R and G (`test_matching.py`). Photo legibility lowers C through R (end-to-end API tests) | ✅ |
 | FR-06 | Poor photo → manual entry | Recovers | Unreadable photo → typed name → result in the same lookup (`test_photo_then_typed_retry_shares_the_retry_count`, live walkthrough slice 2) | ✅ |
 | FR-07 | All 51 dishes, human-reviewed (dishes with no photo count as a miss) | ≥ 90% | **48/51 = 94.1%** ([run](validation-runs/images-2026-12-04-1700.md); marks in the run CSV). Licensed photo found for 50/51. Misses: Kimchi jjigae (no photo: KOGL Type 1 license is outside the allow-list), Tonkotsu ramen (photo shows shoyu ramen, a different broth), Pappardelle al cinghiale (photo shows plain uncooked pasta, no wild boar ragù) | ✅ |
-| FR-08 | Description sample, human-reviewed + readability | ≥ 90%, ≤ grade 8 | *TBD* | |
+| FR-08 | All 51 dishes (English), human-reviewed for accuracy + plain language; reading grade automatic | ≥ 90%, ≤ grade 8 | **Accurate + plain language: 51/51 = 100%** (reviewed against each dish's Wikipedia article; marks in the [run 0704](validation-runs/descriptions-2026-12-05-0704.md) CSV). **Reading grade: 51/51 ≤ 8** (median 4.8, max 7.7). First run, before CL-22: 40/51 ≤ 8 ([run 0702](validation-runs/descriptions-2026-12-05-0702.md)). All 51 grounded on Wikipedia | ✅ (English only) |
 | FR-09 | Single-screen render | Image + description together | Real photo, its credit, and the full description visible together on first view at 375×812, no scrolling or tapping (`images/slice5-1-photo-with-credit.jpg`). Photo box has a fixed shape so the card doesn't jump while it loads | ✅ (one device size; usability test still to do) |
 | FR-10 | Reject → retry path | No dead end | Reject → clarify (API + UI tests, walkthrough `slice1-3`) | ✅ |
 | FR-11 | Fictitious dish | Fallback shown, nothing invented | "Moonlight Dragon Bowl" ×3 → fallback, response has no dish name (`test_three_failures_reach_fallback_without_inventing_a_dish`, walkthrough `slice1-4`) | ✅ |
@@ -35,9 +35,9 @@ Results are recorded against the thresholds in the Solution Design Report §4. *
 |---|---|---|
 | NFR-04 | No key in client code or API responses (`test_health_never_exposes_api_key`) | ✅ Health response has exactly 3 fields; frontend only calls `/api/*` |
 | NFR-06 | Label never says confirmed before Accept | ✅ API test + UI test `never shows "Confirmed by you" until the diner accepts` |
-| NFR-10 / NFR-13 | Origin tag shown; disclaimer is a separate block | ✅ UI test checks both |
+| NFR-10 / NFR-13 | Origin tag shown; disclaimer is a separate block | ✅ UI tests check the AI label and that the description isn't inside the disclaimer; API test checks the disclaimer text never appears in the description |
 | NFR-11 / NFR-12 | Advisory only; diner can reject at any point | ✅ No order action exists; reject always available |
-| NFR-08 | 95th percentile response time ≤ 5 s | Photo reading alone: median 1.8 s, 95th percentile 2.5 s, max 3.1 s over 17 photos (synthetic run). Translation adds median 1.55 s, max 2.1 s (25 names); photo + translation together is about 3.5 s typical. Photo lookup adds median 0.13 s, max 0.23 s uncached (51 dishes), 0 s cached. Typed lookups with translation + photo, live: 1.5 s, 1.5 s, 4.5 s (first request after restart), 0.0 s (repeat). AI description: *slice 6* |
+| NFR-08 | 95th percentile response time ≤ 5 s | ✅ (typed, live) **20 uncached typed lookups with translation + photo + AI description: median 2.2 s, 95th percentile 4.5 s, max 4.6 s**, all with a photo and AI description; 2 shown without the translation because it was late (CL-21). Before CL-21: median 4.0 s, 2 of 10 over 5 s. Repeat lookups ~0 s (cached). Photo input adds the reading (median 1.8 s) inside the same 4.5 s budget; not re-timed live with photos |
 | NFR-01 | Photo not kept | ✅ Photo held in memory for one request only; never written to disk or logged (`main.identify_photo`, `vision.py`) |
 | … | | |
 
@@ -48,7 +48,7 @@ Results are recorded against the thresholds in the Solution Design Report §4. *
 | Read quality "illegible" | Ask to retake photo | ✅ Blank + heavily blurred synthetic photos → no name, "illegible" (no guessing). Live walkthrough `slice2-3` shows "Retake photo" |
 | Image provider down | Description-only, "photo unavailable" | ✅ `test_provider_down_still_returns_the_dish`; live with a 1 ms image timeout: Moussaka still returned in 1.6 s with `image_status: unavailable` and no image source. Photo that fails to load on the phone → same box (UI test). No licensed photo → same box (`slice5-2`) |
 | Translation provider down | Cached translation, else untranslated + flagged | ✅ `test_outage_falls_back_to_cache`, `test_outage_without_cache_passes_text_through_flagged`; dish still identified |
-| AI provider down | Stored KB description, labeled | Photo reading down → friendly 503 "Type the dish name instead", retry not used (`test_reading_service_down_returns_503_and_keeps_retries`). Description fallback: *slice 6* |
+| AI provider down | Stored KB description, labeled | ✅ Description: `test_ai_down_still_returns_stored_description_labeled`; live with the AI forced to time out, Paella returned in 2.7 s with the stored description labeled "From Venu's dish database". Slow AI → stored description on time, AI version cached for next time (`test_slow_description_falls_back_then_is_cached`). Photo reading down → friendly 503 "Type the dish name instead", retry not used (`test_reading_service_down_returns_503_and_keeps_retries`) |
 
 ### Slice 2 photo walkthrough (2026-12-04, 375×812, real Claude API)
 A menu-style photo was drawn in the page and passed to the photo input (the system file picker can't be automated); everything after selection ran for real.
@@ -76,6 +76,12 @@ A menu-style photo was drawn in the page and passed to the photo input (the syst
 | Browser console | No errors | — |
 
 Unit/API tests cover the fallbacks without the real API: cached translation during an outage, untranslated + flagged when nothing is cached, no key configured, and matching on the translation when it matches better (`test_translation.py`, 16 tests).
+
+### Slice 6 walkthrough (2026-12-05, 375×812, real Claude + Wikimedia APIs)
+| Step | Observed | Screenshot |
+|---|---|---|
+| Type `Doro wat` (English) | "AI-generated description": spicy Ethiopian chicken stew, explains berbere and injera; photo with credit; disclaimer separate below | `images/slice6-1-ai-description.jpg` |
+| Pick Español, type `Feijoada` | Description written in Spanish ("Un guiso espeso de frijoles negros…"), still labeled AI-generated; disclaimer and labels in English (CL-20) | `images/slice6-2-spanish-description.jpg` |
 
 ### Slice 5 walkthrough (2026-12-04, 375×812, real Wikimedia + Claude APIs)
 | Step | Observed | Screenshot |
