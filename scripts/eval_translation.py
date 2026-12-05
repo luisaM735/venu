@@ -90,7 +90,11 @@ def score(csv_file: str) -> None:
     marked = [r for r in scored if r["matches_reference"].strip().lower() in ("y", "n")]
     yes = sum(r["matches_reference"].strip().lower() == "y" for r in marked)
     if len(marked) < len(scored):
-        print(f"{len(scored) - len(marked)} rows with a reference are not marked y/n yet.")
+        # No PASS/FAIL until every row is marked, so a partial score can't be mistaken for the result.
+        missing = [r["input"] for r in scored if r not in marked]
+        print(f"{len(missing)} rows with a reference are not marked y/n yet: {', '.join(missing)}")
+        print(f"So far: {yes}/{len(marked)} marked rows are y. Mark the rest, then run --score again.")
+        sys.exit(1)
     if marked:
         pct = 100 * yes / len(marked)
         print(f"FR-03 translation accuracy: {yes}/{len(marked)} = {pct:.1f}% (target ≥ 90%) "
