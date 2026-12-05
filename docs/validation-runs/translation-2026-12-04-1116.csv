@@ -1,27 +1,26 @@
 input,target_language,expected_source_language,reference_meaning,reference_url,note,detected_language,language_correct,translation,quality,status,seconds,error,matches_reference
 Pappardelle al ragù di cinghiale,en,it,pappardelle (wide pasta) with wild boar ragù,https://en.wiktionary.org/wiki/cinghiale,from real photo eataly.jpg,it,True,Pappardelle with wild boar ragù,high,translated,1.88,,y
-Pollo alla cacciatora,en,it,hunter-style chicken (chicken cacciatore),https://en.wikipedia.org/wiki/Cacciatore,,it,True,Hunter-style chicken,high,translated,1.0,,
+Pollo alla cacciatora,en,it,hunter-style chicken (chicken cacciatore),https://en.wikipedia.org/wiki/Cacciatore,,it,True,Hunter-style chicken,high,translated,1.0,,y
 Coq au vin,en,fr,rooster (chicken) in wine,https://en.wikipedia.org/wiki/Coq_au_vin,,fr,True,Rooster in wine,high,translated,1.45,,y
 Soupe à l'oignon gratinée,en,fr,onion soup topped with browned cheese (au gratin),https://en.wikipedia.org/wiki/French_onion_soup,,fr,True,Onion soup au gratin,high,translated,1.62,,y
-Arepa de queso,en,es,cheese arepa,https://en.wikipedia.org/wiki/Arepa,from real photo rinconcito-colombiano.jpg,es,True,Cheese arepa,high,translated,1.02,,
-Pulpo a la gallega,en,es,Galician-style octopus,https://en.wikipedia.org/wiki/Pulpo_a_la_gallega,,es,True,Galician-style octopus,high,translated,1.33,,
+Arepa de queso,en,es,cheese arepa,https://en.wikipedia.org/wiki/Arepa,from real photo rinconcito-colombiano.jpg,es,True,Cheese arepa,high,translated,1.02,,y
+Pulpo a la gallega,en,es,Galician-style octopus,https://en.wikipedia.org/wiki/Pulpo_a_la_gallega,,es,True,Galician-style octopus,high,translated,1.33,,y
 Pão de queijo,en,pt,cheese bread,https://en.wikipedia.org/wiki/P%C3%A3o_de_queijo,,pt,True,Cheese bread,high,translated,1.42,,y
-Bacalhau à Brás,en,pt,salt cod in the style of Brás,https://en.wikipedia.org/wiki/Bacalhau_%C3%A0_Br%C3%A1s,,pt,True,Salt Cod Brás-Style,high,translated,1.38,,
-Kartoffelpuffer mit Apfelmus,en,de,potato pancakes with applesauce,https://en.wikipedia.org/wiki/Potato_pancake,,de,True,Potato pancakes with applesauce,high,translated,1.58,,
+Bacalhau à Brás,en,pt,salt cod in the style of Brás,https://en.wikipedia.org/wiki/Bacalhau_%C3%A0_Br%C3%A1s,,pt,True,Salt Cod Brás-Style,high,translated,1.38,,y
+Kartoffelpuffer mit Apfelmus,en,de,potato pancakes with applesauce,https://en.wikipedia.org/wiki/Potato_pancake,,de,True,Potato pancakes with applesauce,high,translated,1.58,,y
 ลาบ,en,th,larb (minced meat salad),https://en.wikipedia.org/wiki/Larb,,th,True,Larb (minced meat salad),high,translated,1.56,,y
-ต้มยำกุ้ง,en,th,tom yum with shrimp (hot and sour shrimp soup),https://en.wikipedia.org/wiki/Tom_yum,,th,True,Hot and Sour Shrimp Soup (Tom Yum Goong),high,translated,1.34,,
-麻婆豆腐,en,zh,"mapo tofu (""pockmarked old woman's tofu"")",https://en.wikipedia.org/wiki/Mapo_tofu,,zh,True,Mapo Tofu (Pockmarked Grandma's Tofu),high,translated,1.59,,
+ต้มยำกุ้ง,en,th,tom yum with shrimp (hot and sour shrimp soup),https://en.wikipedia.org/wiki/Tom_yum,,th,True,Hot and Sour Shrimp Soup (Tom Yum Goong),high,translated,1.34,,y
+麻婆豆腐,en,zh,"mapo tofu (""pockmarked old woman's tofu"")",https://en.wikipedia.org/wiki/Mapo_tofu,,zh,True,Mapo Tofu (Pockmarked Grandma's Tofu),high,translated,1.59,,y
 小笼包,en,zh,"xiaolongbao (small steamer-basket buns, soup dumplings)",https://en.wikipedia.org/wiki/Xiaolongbao,,zh,True,Xiaolongbao (small steamer-basket buns),high,translated,1.7,,y
 김치찌개,en,ko,kimchi stew,https://en.wikipedia.org/wiki/Kimchi-jjigae,,ko,True,Kimchi Stew,high,translated,2.74,,y
-비빔밥,en,ko,bibimbap (mixed rice),https://en.wikipedia.org/wiki/Bibimbap,,ko,True,Bibimbap (Mixed Rice),high,translated,1.23,,
+비빔밥,en,ko,bibimbap (mixed rice),https://en.wikipedia.org/wiki/Bibimbap,,ko,True,Bibimbap (Mixed Rice),high,translated,1.23,,y
 お好み焼き,en,ja,"okonomiyaki (""grilled as you like it""; savory pancake)",https://en.wikipedia.org/wiki/Okonomiyaki,,ja,True,"Okonomiyaki (savory pancake, ""grilled as you like it"")",high,translated,1.41,,y
-親子丼,en,ja,"oyakodon (""parent-and-child"" rice bowl: chicken and egg)",https://en.wikipedia.org/wiki/Oyakodon,,ja,True,Oyakodon (Parent-and-Child Rice Bowl),high,translated,3.26,,
+親子丼,en,ja,"oyakodon (""parent-and-child"" rice bowl: chicken and egg)",https://en.wikipedia.org/wiki/Oyakodon,,ja,True,Oyakodon (Parent-and-Child Rice Bowl),high,translated,3.26,,y
 Μουσακάς,en,el,moussaka,https://en.wikipedia.org/wiki/Moussaka,,el,True,Moussaka,high,translated,1.47,,y
-Χωριάτικη σαλάτα,en,el,village salad (Greek salad),https://en.wikipedia.org/wiki/Greek_salad,,el,True,Village salad (Greek salad),high,translated,0.84,,
-Phở bò tái,en,vi,pho with rare beef,https://en.wikipedia.org/wiki/Ph%E1%BB%9F,,vi,True,Pho with rare beef,high,translated,1.31,,
+Χωριάτικη σαλάτα,en,el,village salad (Greek salad),https://en.wikipedia.org/wiki/Greek_salad,,el,True,Village salad (Greek salad),high,translated,0.84,,y
+Phở bò tái,en,vi,pho with rare beef,https://en.wikipedia.org/wiki/Ph%E1%BB%9F,,vi,True,Pho with rare beef,high,translated,1.31,,y
 борщ,en,ru,borscht,https://en.wikipedia.org/wiki/Borscht,,ru,True,Borscht,high,translated,1.63,,y
 Blackened Mahi Mahi,es,en,,,from real photo moxies.jpg; diner reads Spanish; not scored: no reference in the diner's language,en,True,Mahi mahi ennegrecido (dorado a la cajún),high,translated,1.74,,not scored
 Shrimp and grits,es,en,,,diner reads Spanish; not scored: no reference in the diner's language,en,True,Camarones con sémola de maíz (grits),high,translated,1.58,,not scored
 Fish and chips,fr,en,,,diner reads French; not scored: no reference in the diner's language,en,True,Poisson-frites,high,translated,1.49,,not scored
-Pad Thai,en,th,Thai-style stir-fried noodles,https://en.wikipedia.org/wiki/Pad_thai,romanized Thai name,th,True,Thai-Style Stir-Fried Noodles,high,translated,1.65,,
- 
+Pad Thai,en,th,Thai-style stir-fried noodles,https://en.wikipedia.org/wiki/Pad_thai,romanized Thai name,th,True,Thai-Style Stir-Fried Noodles,high,translated,1.65,,y
