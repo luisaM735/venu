@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import __version__
 from .config import get_settings
+from .images import ImageService, WikimediaImageProvider
 from .knowledge_base import identify
 from .routing import after_failure, route_by_confidence
 from .schemas import (
@@ -22,6 +23,7 @@ from .schemas import (
     FallbackResponse,
     FeedbackRequest,
     FeedbackResponse,
+    ImageInfo,
     IdentifyRequest,
     IdentifyResponse,
     PhotoReadInfo,
@@ -105,6 +107,18 @@ def _translation_info(t: Translation | None) -> TranslationInfo | None:
     )
 
 
+_image_service: ImageService | None = None
+
+
+def get_image_service() -> ImageService:
+    """One shared service so its per-dish cache lasts across requests."""
+    global _image_service
+    if _image_service is None:
+        provider = WikimediaImageProvider(settings.image_user_agent, timeout=settings.image_timeout_seconds)
+        _image_service = ImageService(provider)
+    return _image_service
+
+
 @app.get("/api/health")
 def health() -> dict:
     """Liveness check. Reports whether an AI key is configured, never the key itself."""
@@ -149,6 +163,7 @@ def _match_and_route(
     text: str,
     reading: PhotoReading | None = None,
     translation: Translation | None = None,
+    images: ImageService | None = None,
 ) -> IdentifyResponse:
     """Shared by typed and photo input: match → confidence gate → compose result."""
     read_info = (
@@ -181,7 +196,22 @@ def _match_and_route(
     session.result_ids.add(result_id)
     dish = match.dish
 
+    # FR-07: only for results that cleared the threshold (A2 §7.3); a provider problem
+    # gives "photo unavailable" instead of an error (§7.4).
+    lookup = images.lookup(dish) if images else None
+    image = None
     sources = [SourceRef(kind="knowledge_base", label=dish.source_label, url=dish.source_url)]
+    if lookup and lookup.image:
+        img = lookup.image
+        image = ImageInfo(
+            url=img.url,
+            provider=img.provider,
+            license=img.license,
+            license_url=img.license_url,
+            author=img.author,
+            source_page=img.file_page,
+        )
+        sources.append(SourceRef(kind="image", label=f"Photo: {img.author}, {img.license}, via {img.provider}", url=img.file_page))
     if translation and translation.translated:
         sources.insert(0, SourceRef(kind="ai_model", label="Menu name translated by AI (Claude)"))
     if reading:
@@ -191,8 +221,8 @@ def _match_and_route(
         result_id=result_id,
         dish_id=dish.id,
         dish_name=dish.name,
-        image=None,  # slice 5: Image Retrieval Service
-        image_status="unavailable",
+        image=image,
+        image_status="available" if image else "unavailable",
         description=DescriptionBlock(text=dish.description, origin="knowledge_base"),
         confidence=match.confidence,
         confidence_breakdown=breakdown,
@@ -210,10 +240,11 @@ def _match_and_route(
 def identify_dish(
     req: IdentifyRequest,
     translator: Annotated[TranslationService, Depends(get_translation_service)],
+    images: Annotated[ImageService, Depends(get_image_service)],
 ) -> IdentifyResponse:
     session = _open_session(req.session_id)
     translation = translator.translate(req.text, req.language)
-    return _match_and_route(session, req.text, translation=translation)
+    return _match_and_route(session, req.text, translation=translation, images=images)
 
 
 @app.post("/api/identify-photo", response_model=IdentifyResponse)
@@ -222,6 +253,7 @@ def identify_photo(
     photo: Annotated[UploadFile, File()],
     reader: Annotated[PhotoReader, Depends(get_photo_reader)],
     translator: Annotated[TranslationService, Depends(get_translation_service)],
+    images: Annotated[ImageService, Depends(get_image_service)],
     language: Annotated[str, Form(min_length=2, max_length=8)] = "en",
 ) -> IdentifyResponse:
     session = _open_session(session_id)
@@ -251,7 +283,7 @@ def identify_photo(
         return _handle_failure(session, "unreadable_photo", read_info=read_info)
 
     translation = translator.translate(reading.text, language, source_hint=reading.language)
-    return _match_and_route(session, reading.text, reading, translation)
+    return _match_and_route(session, reading.text, reading, translation, images)
 
 
 @app.post("/api/feedback", response_model=FeedbackResponse)

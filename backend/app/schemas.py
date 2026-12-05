@@ -55,9 +55,13 @@ class DescriptionBlock(BaseModel):
 
 
 class ImageInfo(BaseModel):
+    """FR-07: one real photo of the dish, with what's needed to credit it (NFR-05)."""
     url: str
-    provider: str
-    license: str
+    provider: str  # "Wikimedia Commons"
+    license: str  # e.g. "CC BY-SA 4.0"
+    license_url: str | None = None
+    author: str
+    source_page: str  # the photo's own page, with full credit and license
 
 
 class ConfidenceBreakdown(BaseModel):

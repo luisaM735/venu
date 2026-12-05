@@ -39,6 +39,7 @@ class Dish:
     description: str
     source_label: str
     source_url: str | None
+    image_file: str | None = None  # pins a reviewed Commons file instead of the article's lead image
 
 
 @dataclass(frozen=True)
@@ -104,6 +105,7 @@ def load_dishes(path: Path = DEFAULT_KB_PATH) -> tuple[Dish, ...]:
             description=d["description"],
             source_label=d["source"]["label"],
             source_url=d["source"].get("url"),
+            image_file=d.get("image_file"),
         )
         for d in raw["dishes"]
     )

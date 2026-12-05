@@ -17,6 +17,11 @@ class Settings(BaseSettings):
     model: str = Field(default="claude-opus-5-5", alias="VENU_MODEL")
     confidence_threshold: float = Field(default=0.70, ge=0.0, le=1.0, alias="VENU_CONFIDENCE_THRESHOLD")
     retention_hours: int = Field(default=24, gt=0, alias="VENU_RETENTION_HOURS")
+    # Wikimedia requires automated requests to name the app and a contact; the public repo is the contact.
+    image_user_agent: str = Field(
+        default="Venu/0.1 (+https://github.com/luisaM735/venu)", alias="VENU_IMAGE_USER_AGENT"
+    )
+    image_timeout_seconds: float = Field(default=2.0, gt=0, alias="VENU_IMAGE_TIMEOUT_SECONDS")
     allowed_origin: str = Field(default="http://localhost:5173", alias="VENU_ALLOWED_ORIGIN")
 
 
