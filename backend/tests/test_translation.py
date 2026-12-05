@@ -181,3 +181,52 @@ def test_photo_in_diners_language_skips_translation(fake):
 def test_photo_in_other_language_is_translated(fake):
     photo_lookup("th", "en")
     assert fake.calls == 1
+
+
+# ---------- response-time budget (NFR-08) ----------
+
+class SlowTranslator:
+    def __init__(self, result):
+        self.result = result
+
+    def translate(self, text, target):
+        import time
+        time.sleep(0.3)
+        return self.result(text, target)
+
+
+def test_late_translation_is_skipped_when_the_name_already_matched(monkeypatch):
+    import time
+    import uuid
+
+    from fastapi.testclient import TestClient
+
+    from app import main
+    monkeypatch.setattr(main.settings, "response_budget_seconds", 0.05)
+    slow = SlowTranslator(lambda text, target: Translation(text, "th", target, "Thai stir-fried noodles", "high", "translated"))
+    main.app.dependency_overrides[main.get_translation_service] = lambda: TranslationService(slow)
+
+    start = time.monotonic()
+    body = TestClient(main.app).post(
+        "/api/identify", json={"session_id": uuid.uuid4().hex, "input_type": "text", "text": "Pad Thai"}
+    ).json()
+    assert time.monotonic() - start < 0.3
+    assert body["outcome"] == "result" and body["dish_name"] == "Pad Thai"
+    assert body["translation"]["status"] == "unavailable"
+
+
+def test_translation_needed_to_identify_is_waited_for(monkeypatch):
+    import uuid
+
+    from fastapi.testclient import TestClient
+
+    from app import main
+    monkeypatch.setattr(main.settings, "response_budget_seconds", 0.05)
+    slow = SlowTranslator(lambda text, target: Translation(text, "fr", target, "Pad Thai", "high", "translated"))
+    main.app.dependency_overrides[main.get_translation_service] = lambda: TranslationService(slow)
+
+    body = TestClient(main.app).post(
+        "/api/identify", json={"session_id": uuid.uuid4().hex, "input_type": "text", "text": "nouilles sautées zzq"}
+    ).json()
+    assert body["outcome"] == "result" and body["dish_name"] == "Pad Thai"
+    assert body["confidence_breakdown"]["matched_on"] == "translation"

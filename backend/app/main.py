@@ -1,6 +1,10 @@
 """API Gateway — the only entry point the client talks to (NFR-03, NFR-04)."""
 
+import time
 import uuid
+from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
@@ -9,8 +13,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import __version__
 from .config import get_settings
+from .descriptions import ClaudeDescriber, DescriptionError, DescriptionService, stored_description
 from .images import ImageService, WikimediaImageProvider
-from .knowledge_base import identify
+from .knowledge_base import Dish, identify
 from .routing import after_failure, route_by_confidence
 from .schemas import (
     REVIEW_LABELS,
@@ -119,6 +124,78 @@ def get_image_service() -> ImageService:
     return _image_service
 
 
+_description_service: DescriptionService | None = None
+
+
+def get_description_service() -> DescriptionService:
+    """One shared service so its cache lasts. Without a key, every result uses the stored description."""
+    global _description_service
+    if _description_service is None:
+        try:
+            describer = ClaudeDescriber(settings)
+        except DescriptionError:
+            describer = None
+        _description_service = DescriptionService(describer)
+    return _description_service
+
+
+# Photo lookup and description run side by side, and alongside the translation, so the
+# slowest one sets the wait instead of their sum (NFR-08).
+_workers = ThreadPoolExecutor(max_workers=16, thread_name_prefix="venu-compose")
+
+
+@dataclass
+class _ComposeJobs:
+    """Photo and description work already started for one dish."""
+    dish_id: str
+    image: Future | None
+    description: Future | None
+
+
+def _start_compose(dish: Dish, images, descriptions, language: str) -> _ComposeJobs:
+    return _ComposeJobs(
+        dish_id=dish.id,
+        image=_workers.submit(images.lookup, dish) if images else None,
+        description=_workers.submit(descriptions.describe, dish, language) if descriptions else None,
+    )
+
+
+def _prefetch(text: str, read_quality: float, images, descriptions, language: str) -> _ComposeJobs | None:
+    """If the name as written already clears the threshold, start the photo and description
+    now, while the translation runs. Nothing starts for a below-threshold match (A2 §7.3)."""
+    match = identify(text, read_quality=read_quality)
+    if match and route_by_confidence(match.confidence, settings.confidence_threshold) == "result":
+        return _start_compose(match.dish, images, descriptions, language)
+    return None
+
+
+def _deadline() -> float:
+    """Optional parts (translation, photo, AI description) must be ready by this time (NFR-08)."""
+    return time.monotonic() + settings.response_budget_seconds
+
+
+def _wait(job: Future | None, deadline: float, default):
+    """Wait until the deadline; past it, use the fallback. A late job keeps running and fills
+    its service's cache, so the next lookup of this dish is instant."""
+    if job is None:
+        return default
+    try:
+        return job.result(timeout=max(0.0, deadline - time.monotonic()))
+    except FutureTimeout:
+        return default
+
+
+def _translate_within_budget(translator, text, language, deadline, prefetched, source_hint=None) -> Translation:
+    """If the name as written already matched a dish, the translation is only shown, not needed
+    to identify it, so it gets the same deadline; late → shown untranslated, like an outage
+    (A2 §7.4). Otherwise matching depends on it, so wait for it."""
+    if prefetched is None:
+        return translator.translate(text, language, source_hint=source_hint)
+    job = _workers.submit(translator.translate, text, language, source_hint)
+    late = Translation(text, (source_hint or "unknown"), language, text, None, "unavailable")
+    return _wait(job, deadline, late)
+
+
 @app.get("/api/health")
 def health() -> dict:
     """Liveness check. Reports whether an AI key is configured, never the key itself."""
@@ -164,6 +241,10 @@ def _match_and_route(
     reading: PhotoReading | None = None,
     translation: Translation | None = None,
     images: ImageService | None = None,
+    descriptions: DescriptionService | None = None,
+    language: str = "en",
+    prefetched: _ComposeJobs | None = None,
+    deadline: float | None = None,
 ) -> IdentifyResponse:
     """Shared by typed and photo input: match → confidence gate → compose result."""
     read_info = (
@@ -198,9 +279,16 @@ def _match_and_route(
 
     # FR-07: only for results that cleared the threshold (A2 §7.3); a provider problem
     # gives "photo unavailable" instead of an error (§7.4).
-    lookup = images.lookup(dish) if images else None
+    jobs = prefetched if prefetched and prefetched.dish_id == dish.id else _start_compose(dish, images, descriptions, language)
+    deadline = deadline if deadline is not None else _deadline()
+    lookup = _wait(jobs.image, deadline, None)
+    desc = _wait(jobs.description, deadline, stored_description(dish))
+
     image = None
     sources = [SourceRef(kind="knowledge_base", label=dish.source_label, url=dish.source_url)]
+    if desc.origin == "ai_generated":
+        basis = "the Wikipedia article and Venu's dish database" if desc.grounded_on_wikipedia else "Venu's dish database"
+        sources.append(SourceRef(kind="ai_model", label=f"Description written by AI (Claude) from {basis}"))
     if lookup and lookup.image:
         img = lookup.image
         image = ImageInfo(
@@ -223,7 +311,9 @@ def _match_and_route(
         dish_name=dish.name,
         image=image,
         image_status="available" if image else "unavailable",
-        description=DescriptionBlock(text=dish.description, origin="knowledge_base"),
+        description=DescriptionBlock(
+            text=desc.text, origin=desc.origin, language=desc.language, reading_grade=desc.reading_grade
+        ),
         confidence=match.confidence,
         confidence_breakdown=breakdown,
         review_status="likely_match",
@@ -241,10 +331,16 @@ def identify_dish(
     req: IdentifyRequest,
     translator: Annotated[TranslationService, Depends(get_translation_service)],
     images: Annotated[ImageService, Depends(get_image_service)],
+    descriptions: Annotated[DescriptionService, Depends(get_description_service)],
 ) -> IdentifyResponse:
+    deadline = _deadline()
     session = _open_session(req.session_id)
-    translation = translator.translate(req.text, req.language)
-    return _match_and_route(session, req.text, translation=translation, images=images)
+    prefetched = _prefetch(req.text, 1.0, images, descriptions, req.language)
+    translation = _translate_within_budget(translator, req.text, req.language, deadline, prefetched)
+    return _match_and_route(
+        session, req.text, translation=translation, images=images, descriptions=descriptions,
+        language=req.language, prefetched=prefetched, deadline=deadline,
+    )
 
 
 @app.post("/api/identify-photo", response_model=IdentifyResponse)
@@ -254,8 +350,10 @@ def identify_photo(
     reader: Annotated[PhotoReader, Depends(get_photo_reader)],
     translator: Annotated[TranslationService, Depends(get_translation_service)],
     images: Annotated[ImageService, Depends(get_image_service)],
+    descriptions: Annotated[DescriptionService, Depends(get_description_service)],
     language: Annotated[str, Form(min_length=2, max_length=8)] = "en",
 ) -> IdentifyResponse:
+    deadline = _deadline()  # counts the photo reading too: NFR-08 is about the whole wait
     session = _open_session(session_id)
 
     # Validate before any AI call (A2 §7.4: bad upload → re-prompt, no partial request)
@@ -282,8 +380,11 @@ def identify_photo(
         )
         return _handle_failure(session, "unreadable_photo", read_info=read_info)
 
-    translation = translator.translate(reading.text, language, source_hint=reading.language)
-    return _match_and_route(session, reading.text, reading, translation, images)
+    prefetched = _prefetch(reading.text, reading.read_quality, images, descriptions, language)
+    translation = _translate_within_budget(translator, reading.text, language, deadline, prefetched, reading.language)
+    return _match_and_route(
+        session, reading.text, reading, translation, images, descriptions, language, prefetched, deadline
+    )
 
 
 @app.post("/api/feedback", response_model=FeedbackResponse)
