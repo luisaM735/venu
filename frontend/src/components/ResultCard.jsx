@@ -2,6 +2,7 @@ import DishPhoto from './DishPhoto.jsx'
 import PhotoReading from './PhotoReading.jsx'
 import ReviewBadge from './ReviewBadge.jsx'
 import TranslationNote from './TranslationNote.jsx'
+import { languageName } from '../languages.js'
 
 const ORIGIN_LABELS = {
   knowledge_base: "From Venu's dish database",
@@ -9,8 +10,11 @@ const ORIGIN_LABELS = {
 }
 
 // FR-09: image and description together on one screen.
-export default function ResultCard({ result, onAccept, onReject, loading }) {
+export default function ResultCard({ result, language = 'en', onAccept, onReject, loading }) {
   const percent = Math.round(result.confidence * 100)
+  const descLanguage = result.description.language || 'en'
+  // AI couldn't write it in the diner's language, so the stored English text is shown (A2 §7.4)
+  const notInYourLanguage = descLanguage !== language
 
   return (
     <article className="card result" aria-labelledby="dish-title">
@@ -27,7 +31,12 @@ export default function ResultCard({ result, onAccept, onReject, loading }) {
         <span className={`origin origin-${result.description.origin}`}>
           {ORIGIN_LABELS[result.description.origin]}
         </span>
-        <p>{result.description.text}</p>
+        <p lang={descLanguage}>{result.description.text}</p>
+        {notInYourLanguage && (
+          <p className="description-note">
+            Shown in {languageName(descLanguage)}: Venu couldn't write it in {languageName(language)} right now.
+          </p>
+        )}
       </section>
 
       {/* NFR-13: disclaimer is a separate block, never merged into the description */}

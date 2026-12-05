@@ -196,6 +196,34 @@ describe('Venu flow', () => {
     expect(screen.getByText(/stir-fried rice noodles/i)).toBeInTheDocument()
   })
 
+  it('labels an AI-written description and keeps the disclaimer separate', async () => {
+    const user = userEvent.setup()
+    mockResponses({
+      ...RESULT,
+      description: { text: 'Rice noodles fried with egg and peanuts.', origin: 'ai_generated', language: 'en', reading_grade: 4.1 },
+    })
+    render(<App />)
+    await lookUp(user, 'Pad Thai')
+
+    expect(await screen.findByText('AI-generated description')).toBeInTheDocument()
+    const description = screen.getByText('Rice noodles fried with egg and peanuts.')
+    const disclaimer = screen.getByLabelText('Disclaimer')
+    expect(disclaimer).not.toContainElement(description)
+    expect(screen.queryByText(/couldn't write it/i)).not.toBeInTheDocument()
+  })
+
+  it('says when the description could not be written in the diner\'s language', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem('venu-language', 'es')
+    mockResponses(RESULT) // stored English description: AI was unavailable
+    render(<App />)
+    await lookUp(user, 'Pad Thai')
+
+    expect(await screen.findByText(/shown in english: venu couldn't write it in/i)).toBeInTheDocument()
+    expect(screen.getByText("From Venu's dish database")).toBeInTheDocument()
+    localStorage.removeItem('venu-language')
+  })
+
   it('does not submit an empty dish name', () => {
     mockResponses()
     render(<App />)

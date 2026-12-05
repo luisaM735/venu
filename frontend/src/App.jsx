@@ -70,7 +70,7 @@ export default function App() {
         {!response && <DishInput onSubmit={lookUp} onPhoto={lookUpPhoto} loading={loading} />}
 
         {outcome === 'result' && (
-          <ResultCard result={response} onAccept={accept} onReject={reject} loading={loading} />
+          <ResultCard result={response} language={language} onAccept={accept} onReject={reject} loading={loading} />
         )}
 
         {outcome === 'clarify' && (

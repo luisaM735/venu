@@ -171,6 +171,7 @@ main { flex: 1; display: flex; flex-direction: column; gap: 12px; }
   color: var(--muted);
 }
 .description p { margin: 4px 0 12px; }
+.description .description-note { margin-top: -6px; font-size: 0.8rem; color: var(--muted); }
 
 .disclaimer {
   background: var(--disclaimer-bg);
