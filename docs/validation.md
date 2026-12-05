@@ -13,9 +13,9 @@ Results are recorded against the thresholds in the Solution Design Report §4. *
 | FR-04 | Labeled dish-name set | ≥ 85% correct | **66/66 = 100%** of known-dish inputs shown as the right likely match (exact, alias, 22 typos, accents, 10 native-script, 13 menu-style incl. the real-photo readings). **2 of 14** not-in-database inputs shown as a wrong likely match: Cheeseburger → Pão de queijo (88%), Sushi Burrito → Nigiri (73%) ([run](validation-runs/dish-matching-2026-12-04-0825.md)) | ✅ (target) · ⚠️ 2 confident wrong |
 | FR-05 | Boundary tests at 69 / 70 / 71% and hard floor | 100% routed correctly | Routing 6/6 (`test_routing.py`). Formula at C = 0.69 / 0.70 / 0.71 routes clarify / result / result; M below 0.60 gives C = 0 whatever R and G (`test_matching.py`). Photo legibility lowers C through R (end-to-end API tests) | ✅ |
 | FR-06 | Poor photo → manual entry | Recovers | Unreadable photo → typed name → result in the same lookup (`test_photo_then_typed_retry_shares_the_retry_count`, live walkthrough slice 2) | ✅ |
-| FR-07 | Image match sample, human-reviewed | ≥ 90% | *TBD* | |
+| FR-07 | All 51 dishes, human-reviewed (dishes with no photo count as a miss) | ≥ 90% | **Licensed photo found for 50/51** ([run](validation-runs/images-2026-12-04-1700.md)); the miss is Kimchi jjigae (KOGL Type 1, outside the allow-list). **Photo matches dish: to check** — mark `matches_dish` y/n in the run CSV, then `scripts/eval_images.py --score` | Partial |
 | FR-08 | Description sample, human-reviewed + readability | ≥ 90%, ≤ grade 8 | *TBD* | |
-| FR-09 | Single-screen render | Image + description together | Card shows photo area, description, disclaimer, sources on one screen at 375 px width (screenshot `slice1-2-result.jpg`). Real images: *slice 5* | Partial |
+| FR-09 | Single-screen render | Image + description together | Real photo, its credit, and the full description visible together on first view at 375×812, no scrolling or tapping (`images/slice5-1-photo-with-credit.jpg`). Photo box has a fixed shape so the card doesn't jump while it loads | ✅ (one device size; usability test still to do) |
 | FR-10 | Reject → retry path | No dead end | Reject → clarify (API + UI tests, walkthrough `slice1-3`) | ✅ |
 | FR-11 | Fictitious dish | Fallback shown, nothing invented | "Moonlight Dragon Bowl" ×3 → fallback, response has no dish name (`test_three_failures_reach_fallback_without_inventing_a_dish`, walkthrough `slice1-4`) | ✅ |
 
@@ -37,7 +37,7 @@ Results are recorded against the thresholds in the Solution Design Report §4. *
 | NFR-06 | Label never says confirmed before Accept | ✅ API test + UI test `never shows "Confirmed by you" until the diner accepts` |
 | NFR-10 / NFR-13 | Origin tag shown; disclaimer is a separate block | ✅ UI test checks both |
 | NFR-11 / NFR-12 | Advisory only; diner can reject at any point | ✅ No order action exists; reject always available |
-| NFR-08 | 95th percentile response time ≤ 5 s | Photo reading alone: median 1.8 s, 95th percentile 2.5 s, max 3.1 s over 17 photos (synthetic run). Translation adds median 1.55 s, max 2.1 s (25 names); photo + translation together is about 3.5 s typical. Full result incl. image + AI description: *slices 5–6* |
+| NFR-08 | 95th percentile response time ≤ 5 s | Photo reading alone: median 1.8 s, 95th percentile 2.5 s, max 3.1 s over 17 photos (synthetic run). Translation adds median 1.55 s, max 2.1 s (25 names); photo + translation together is about 3.5 s typical. Photo lookup adds median 0.13 s, max 0.23 s uncached (51 dishes), 0 s cached. Typed lookups with translation + photo, live: 1.5 s, 1.5 s, 4.5 s (first request after restart), 0.0 s (repeat). AI description: *slice 6* |
 | NFR-01 | Photo not kept | ✅ Photo held in memory for one request only; never written to disk or logged (`main.identify_photo`, `vision.py`) |
 | … | | |
 
@@ -46,7 +46,7 @@ Results are recorded against the thresholds in the Solution Design Report §4. *
 |---|---|---|
 | Corrupt upload | Re-prompt, no backend call | ✅ Phone rejects non-images before upload (UI test); server rejects empty / non-image / too-large files before any AI call, without using a try (`test_bad_upload_rejected_without_calling_reader`) |
 | Read quality "illegible" | Ask to retake photo | ✅ Blank + heavily blurred synthetic photos → no name, "illegible" (no guessing). Live walkthrough `slice2-3` shows "Retake photo" |
-| Image provider down | Description-only, "photo unavailable" | *TBD* |
+| Image provider down | Description-only, "photo unavailable" | ✅ `test_provider_down_still_returns_the_dish`; live with a 1 ms image timeout: Moussaka still returned in 1.6 s with `image_status: unavailable` and no image source. Photo that fails to load on the phone → same box (UI test). No licensed photo → same box (`slice5-2`) |
 | Translation provider down | Cached translation, else untranslated + flagged | ✅ `test_outage_falls_back_to_cache`, `test_outage_without_cache_passes_text_through_flagged`; dish still identified |
 | AI provider down | Stored KB description, labeled | Photo reading down → friendly 503 "Type the dish name instead", retry not used (`test_reading_service_down_returns_503_and_keeps_retries`). Description fallback: *slice 6* |
 
@@ -76,6 +76,13 @@ A menu-style photo was drawn in the page and passed to the photo input (the syst
 | Browser console | No errors | — |
 
 Unit/API tests cover the fallbacks without the real API: cached translation during an outage, untranslated + flagged when nothing is cached, no key configured, and matching on the translation when it matches better (`test_translation.py`, 16 tests).
+
+### Slice 5 walkthrough (2026-12-04, 375×812, real Wikimedia + Claude APIs)
+| Step | Observed | Screenshot |
+|---|---|---|
+| Type `Pad Thai` | Photo of pad thai from Commons above the description, caption "Typical example, not this restaurant's dish. Photo: Takeaway, CC BY-SA 3.0, via Wikimedia Commons" (author and license are links); photo and description on one screen | `images/slice5-1-photo-with-credit.jpg` |
+| Open Sources | 3 sources: AI translation, Wikipedia article, the photo's Commons page | — |
+| New lookup `Kimchi jjigae` | Result with "Photo unavailable"; description, translation, and disclaimer still shown; Sources (2) | `images/slice5-2-no-licensed-photo.jpg` |
 
 ### Dish-matching test set
 - `data/test-sets/dish-matching/labels.csv`, 80 inputs, written **before** the first run. Runs locally with no AI calls: `backend/.venv/bin/python scripts/eval_dish_matching.py`.

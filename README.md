@@ -50,7 +50,7 @@ photo / typed name → read text → translate (if needed) → match dish → co
 | Diner rejects result → retry | ✅ Slice 1 | ✅ |
 | Unresolvable dish → fallback to staff | ✅ Slice 1 | ✅ Slice 2 |
 
-> **Current limits:** 51-dish knowledge base with fuzzy matching (slice 3); the menu name is translated into the diner's language (slice 4), but descriptions and app labels are English only. No dish photos or AI descriptions yet.
+> **Current limits:** 51-dish knowledge base with fuzzy matching (slice 3); the menu name is translated into the diner's language (slice 4), but descriptions and app labels are English only. Dish photos come from Wikimedia Commons with author and license shown (slice 5); 1 of 51 dishes has no freely licensed photo. No AI descriptions yet.
 
 <p align="center">
   <img src="docs/images/slice2-2-photo-result.jpg" width="200" alt="Result from a menu photo">
@@ -143,8 +143,14 @@ npm run dev
 
 ## Test
 ```bash
-cd backend && source .venv/bin/activate && pytest     # 48 tests, no API calls
-cd frontend && npm test                               # 10 tests
+cd backend && source .venv/bin/activate && pytest     # 126 tests, no API or network calls
+cd frontend && npm test                               # 16 tests
+```
+
+**Dish photos (FR-07; free Wikimedia API, no key):**
+```bash
+backend/.venv/bin/python scripts/eval_images.py                       # look up all dishes, write a review page
+backend/.venv/bin/python scripts/eval_images.py --score docs/validation-runs/images-<stamp>.csv
 ```
 
 **Photo-reading accuracy (calls the Claude API, a few cents per run):**
@@ -165,7 +171,8 @@ Validation results against the requirement thresholds are in [docs/validation.md
 *TBD — filled in from validation evidence.* Planned to be documented here:
 - Handwritten and non-Latin reading is a *Should* requirement and is measured separately.
 - The "read quality" part of the confidence score is the AI model's own judgment (weighted 30%).
-- Descriptions are of the *typical* dish, not the specific restaurant's recipe.
+- Descriptions and photos are of the *typical* dish, not the specific restaurant's recipe.
+- Dish photos are loaded from Wikimedia, which sees the diner's IP address like any website image.
 
 ## Project documentation
 | Document | Contents |

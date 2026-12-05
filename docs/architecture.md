@@ -65,6 +65,17 @@ C = 0.3 × R  +  0.5 × M  +  0.2 × G
 - The diner sees the translation labeled **"AI translation"** (plus "may be inexact" for medium/low quality), and the result's sources credit the AI translation (NFR-05, NFR-10).
 - The diner's language is picked on the phone and remembered in the browser. The app's own buttons and labels are still English only.
 
+## Image Retrieval Service (FR-07, FR-09)
+`images.py` finds one real photo of the identified dish on **Wikimedia Commons**, through the Wikipedia article the dish already links to in the Knowledge Base (CL-17).
+
+- **Which photo:** the article's lead image, unless the dish pins a reviewed file with `"image_file"` in `data/dishes.json`.
+- **License rules:** shown only if the file is on Commons (not a Wikipedia-only "fair use" upload), Commons doesn't mark it non-free, and its license is public domain, CC0, CC BY, or CC BY-SA. Anything else (NC, ND, other licenses) → no photo.
+- **Credit (NFR-05):** the response carries the author, license, license link, and the photo's Commons page; the card shows "Photo: author, license, via Wikimedia Commons", and the photo is added to the result's sources.
+- **Only after the threshold:** clarify results never trigger a lookup (A2 §7.3).
+- **Fallback (A2 §7.4):** 2 s timeout. Provider slow or down, or no licensed photo → `image_status: unavailable`, and the card shows "Photo unavailable" with the description. If the phone can't load the photo, it shows the same box.
+- **Cache:** one lookup per dish per server run (up to 500 dishes); "no licensed photo" is cached too, provider errors are not.
+- **What's sent:** only the article title. Requests name the app and its public repository, as Wikimedia's User-Agent policy requires. The phone loads the photo directly from Wikimedia (no referrer sent), so Wikimedia sees the diner's IP address, like any website image.
+
 ## Allowed interactions (NFR-03, NFR-04)
 The browser talks **only** to the API Gateway. Only the backend calls the Claude API and the image provider. No key ever reaches the client.
 
