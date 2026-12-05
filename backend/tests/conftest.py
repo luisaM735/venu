@@ -1,9 +1,10 @@
-"""Shared test setup: never call the real translation API or image provider from tests."""
+"""Shared test setup: never call the real translation, description, or image providers from tests."""
 
 import pytest
 
+from app.descriptions import DescriptionService
 from app.images import ImageService
-from app.main import app, get_image_service, get_translation_service
+from app.main import app, get_description_service, get_image_service, get_translation_service
 from app.translation import Translation, TranslationService
 
 
@@ -29,3 +30,12 @@ def no_real_images():
     app.dependency_overrides[get_image_service] = lambda: service
     yield service
     app.dependency_overrides.pop(get_image_service, None)
+
+
+@pytest.fixture(autouse=True)
+def no_real_descriptions():
+    """No describer: every result uses the stored description unless a test installs a fake."""
+    service = DescriptionService(None)
+    app.dependency_overrides[get_description_service] = lambda: service
+    yield service
+    app.dependency_overrides.pop(get_description_service, None)

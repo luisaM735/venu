@@ -52,6 +52,8 @@ class SourceRef(BaseModel):
 class DescriptionBlock(BaseModel):
     text: str
     origin: Literal["knowledge_base", "ai_generated"]  # NFR-10: sourced vs. AI text
+    language: str = "en"  # the stored description is English; AI ones are in the diner's language
+    reading_grade: float | None = None  # Flesch-Kincaid grade, English only (NFR-07)
 
 
 class ImageInfo(BaseModel):
