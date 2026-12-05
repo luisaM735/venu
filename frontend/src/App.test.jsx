@@ -153,6 +153,49 @@ describe('Venu flow', () => {
     expect(screen.getByLabelText(/dish name/i)).toBeInTheDocument() // can still type
   })
 
+  it('shows the dish photo with its author, license, and source', async () => {
+    const user = userEvent.setup()
+    mockResponses({
+      ...RESULT,
+      image_status: 'available',
+      image: {
+        url: 'https://upload.wikimedia.org/960px-Phat_Thai.jpg',
+        provider: 'Wikimedia Commons',
+        license: 'CC BY-SA 3.0',
+        license_url: 'https://creativecommons.org/licenses/by-sa/3.0',
+        author: 'Takeaway',
+        source_page: 'https://commons.wikimedia.org/wiki/File:Phat_Thai.jpg',
+      },
+    })
+    render(<App />)
+    await lookUp(user, 'Pad Thai')
+
+    const img = await screen.findByRole('img', { name: /typical pad thai/i })
+    expect(img).toHaveAttribute('src', 'https://upload.wikimedia.org/960px-Phat_Thai.jpg')
+    expect(screen.getByRole('link', { name: 'Takeaway' })).toHaveAttribute(
+      'href',
+      'https://commons.wikimedia.org/wiki/File:Phat_Thai.jpg',
+    )
+    expect(screen.getByRole('link', { name: 'CC BY-SA 3.0' })).toBeInTheDocument()
+    expect(screen.getByText(/not this restaurant's dish/i)).toBeInTheDocument()
+  })
+
+  it('falls back to "Photo unavailable" if the photo fails to load', async () => {
+    const user = userEvent.setup()
+    mockResponses({
+      ...RESULT,
+      image_status: 'available',
+      image: { url: 'https://x/broken.jpg', provider: 'Wikimedia Commons', license: 'CC0', author: 'A', source_page: 'https://x' },
+    })
+    render(<App />)
+    await lookUp(user, 'Pad Thai')
+
+    const img = await screen.findByRole('img', { name: /typical pad thai/i })
+    img.dispatchEvent(new Event('error'))
+    expect(await screen.findByRole('img', { name: /photo unavailable/i })).toBeInTheDocument()
+    expect(screen.getByText(/stir-fried rice noodles/i)).toBeInTheDocument()
+  })
+
   it('does not submit an empty dish name', () => {
     mockResponses()
     render(<App />)

@@ -1,3 +1,4 @@
+import DishPhoto from './DishPhoto.jsx'
 import PhotoReading from './PhotoReading.jsx'
 import ReviewBadge from './ReviewBadge.jsx'
 import TranslationNote from './TranslationNote.jsx'
@@ -19,18 +20,7 @@ export default function ResultCard({ result, onAccept, onReject, loading }) {
       <PhotoReading reading={result.read_from_photo} />
       <TranslationNote translation={result.translation} />
 
-      {result.image_status === 'available' && result.image ? (
-        <figure className="dish-photo">
-          <img src={result.image.url} alt={`Photo of ${result.dish_name}`} />
-          <figcaption>
-            {result.image.provider} · {result.image.license}
-          </figcaption>
-        </figure>
-      ) : (
-        <div className="dish-photo placeholder" role="img" aria-label="Photo unavailable">
-          Photo unavailable
-        </div>
-      )}
+      <DishPhoto image={result.image_status === 'available' ? result.image : null} dishName={result.dish_name} />
 
       {/* NFR-10: the origin of the description is always shown */}
       <section className="description">

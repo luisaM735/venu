@@ -144,8 +144,16 @@ main { flex: 1; display: flex; flex-direction: column; gap: 12px; }
 .confidence { margin: 0 0 12px; color: var(--muted); font-size: 0.9rem; }
 
 .dish-photo { margin: 0 0 12px; }
-.dish-photo img { width: 100%; border-radius: 10px; display: block; }
-.dish-photo figcaption { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+.dish-photo img {
+  width: 100%;
+  aspect-ratio: 16 / 10; /* fixed box: no layout jump while it loads; keeps FR-09 on one screen */
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+  background: var(--border);
+}
+.dish-photo figcaption { font-size: 0.75rem; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+.dish-photo figcaption a { color: inherit; }
 .dish-photo.placeholder {
   height: 140px;
   display: grid;
