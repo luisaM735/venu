@@ -4,7 +4,8 @@ import pytest
 
 from app.descriptions import DescriptionService
 from app.images import ImageService
-from app.main import app, get_description_service, get_image_service, get_translation_service
+from app.main import app, get_description_service, get_image_service, get_rate_limiter, get_translation_service
+from app.ratelimit import RateLimiter
 from app.translation import Translation, TranslationService
 
 
@@ -39,3 +40,11 @@ def no_real_descriptions():
     app.dependency_overrides[get_description_service] = lambda: service
     yield service
     app.dependency_overrides.pop(get_description_service, None)
+
+
+@pytest.fixture(autouse=True)
+def no_rate_limit():
+    """Tests send many lookups from one client; the cap has its own tests."""
+    app.dependency_overrides[get_rate_limiter] = lambda: RateLimiter(0)
+    yield
+    app.dependency_overrides.pop(get_rate_limiter, None)

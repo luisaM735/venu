@@ -2,20 +2,24 @@
 
 import time
 import uuid
+from contextlib import asynccontextmanager
 from concurrent.futures import Future, ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from . import __version__
 from .config import get_settings
 from .descriptions import ClaudeDescriber, DescriptionError, DescriptionService, stored_description
 from .images import ImageService, WikimediaImageProvider
 from .knowledge_base import Dish, identify
+from .ratelimit import RateLimiter
+from .retention import RetentionJob
 from .routing import after_failure, route_by_confidence
 from .schemas import (
     REVIEW_LABELS,
@@ -49,11 +53,33 @@ from .vision import (
 
 settings = get_settings()
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Start the retention job with the server; stop it on shutdown (NFR-01)."""
+    job = get_retention_job()
+    job.start()
+    yield
+    job.stop()
+
+
 app = FastAPI(
     title="Venu API",
     version=__version__,
     description="Identify unfamiliar menu dishes with a confidence-gated, source-traceable result.",
+    lifespan=lifespan,
 )
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    """NFR-03: once served over HTTPS, browsers are told to keep using HTTPS (HSTS). Also: no
+    MIME sniffing, and no referrer sent to other sites (e.g. Wikimedia when loading photos)."""
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    if request.url.scheme == "https":
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
+    return response
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -196,13 +222,47 @@ def _translate_within_budget(translator, text, language, deadline, prefetched, s
     return _wait(job, deadline, late)
 
 
+_rate_limiter = RateLimiter(settings.rate_limit_per_10_min)
+
+
+def get_rate_limiter() -> RateLimiter:
+    return _rate_limiter
+
+
+def enforce_rate_limit(request: Request, limiter: Annotated[RateLimiter, Depends(get_rate_limiter)]) -> None:
+    """Runs before any AI call or session change, so a capped lookup costs nothing and uses no retry."""
+    key = request.client.host if request.client else "unknown"
+    if not limiter.allow(key):
+        raise HTTPException(
+            status_code=429,
+            detail="You've looked up a lot of dishes in a short time. Please wait a few minutes and try again.",
+            headers={"Retry-After": str(limiter.retry_after(key))},
+        )
+
+
+_retention_job: RetentionJob | None = None
+
+
+def get_retention_job() -> RetentionJob:
+    global _retention_job
+    if _retention_job is None:
+        _retention_job = RetentionJob(
+            {"sessions": store, "translation_cache": get_translation_service()},
+            retention_hours=settings.retention_hours,
+            interval_seconds=settings.retention_check_minutes * 60,
+        )
+    return _retention_job
+
+
 @app.get("/api/health")
 def health() -> dict:
-    """Liveness check. Reports whether an AI key is configured, never the key itself."""
+    """Liveness check. Reports whether an AI key is configured (never the key itself) and when
+    the retention job last ran (times and counts only, no content)."""
     return {
         "status": "ok",
         "version": __version__,
         "ai_configured": settings.anthropic_api_key is not None,
+        "retention": get_retention_job().status(),
     }
 
 
@@ -326,7 +386,7 @@ def _match_and_route(
     )
 
 
-@app.post("/api/identify", response_model=IdentifyResponse)
+@app.post("/api/identify", response_model=IdentifyResponse, dependencies=[Depends(enforce_rate_limit)])
 def identify_dish(
     req: IdentifyRequest,
     translator: Annotated[TranslationService, Depends(get_translation_service)],
@@ -343,7 +403,7 @@ def identify_dish(
     )
 
 
-@app.post("/api/identify-photo", response_model=IdentifyResponse)
+@app.post("/api/identify-photo", response_model=IdentifyResponse, dependencies=[Depends(enforce_rate_limit)])
 def identify_photo(
     session_id: Annotated[str, Form(min_length=8, max_length=64)],
     photo: Annotated[UploadFile, File()],
@@ -397,3 +457,9 @@ def feedback(req: FeedbackRequest) -> FeedbackResponse:
         session.closed = True
         return ConfirmedResponse(result_id=req.result_id)
     return _handle_failure(session, "rejected")
+
+
+# Production: the built phone app is served from the same address as the API, so the browser
+# only ever talks to this one HTTPS origin (NFR-03, NFR-04). Mounted last so /api/* wins.
+if settings.frontend_dist:
+    app.mount("/", StaticFiles(directory=settings.frontend_dist, html=True), name="app")
