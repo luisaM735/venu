@@ -93,6 +93,34 @@ Each request has a deadline: **4.5 s** after it starts (`VENU_RESPONSE_BUDGET_SE
 - A late job keeps running and fills its cache, so the next lookup of that dish is instant.
 - A translation that's needed to identify the dish is always waited for.
 
+## Session & Privacy Manager (NFR-01, NFR-02)
+What the server holds, and for how long:
+
+| Data | Holds diner input? | Kept |
+|---|---|---|
+| Menu photo | yes | never stored: in memory for one request only (CL-10) |
+| Sessions (retry count, result ids) | no text; random id made by the phone | deleted 24 h after creation |
+| Translation cache | yes: the menu text typed or read | deleted 24 h after it was stored |
+| Usage cap counters | visitor IP address | in memory only, forgotten once the 10-minute window passes |
+| Photo + description caches | no (dish id → public Wikipedia/Commons facts) | for the server's life |
+| Server log | no: access logging is off in production (`--no-access-log`), so no IPs | — |
+
+`retention.py` runs every 10 minutes (and at startup) and deletes sessions and translation-cache entries older than `VENU_RETENTION_HOURS` (24). Each run is recorded with its time, cutoff, and counts only (no content); `/api/health` shows the last run (CL-23). Everything is in memory, so a restart also clears it. No accounts, names, or contact details are collected; the optional saved history in NFR-01 isn't built, so nothing is ever kept past the window.
+
+**Not under Venu's control:** the menu text and photo sent to the Claude API are handled under Anthropic's API data policy, and the phone loads dish photos straight from Wikimedia.
+
+## Usage cap
+Lookups (typed and photo) are capped at 30 per visitor per 10 minutes (`VENU_RATE_LIMIT_PER_10_MIN`, 0 = off), checked before any AI call, so a capped request costs nothing and doesn't use a retry. The friendly 429 message tells the diner to wait (CL-25). Behind Render's proxy the visitor's IP comes from `X-Forwarded-For`, which a visitor can fake, so this is a soft cap; the hard limit is the API key's spending limit in the Claude Console.
+
+## Deployment (NFR-03)
+One Docker container (`Dockerfile`) on Render's free plan (`render.yaml`), CL-24:
+
+- Stage 1 builds the phone app; stage 2 runs FastAPI, which serves the API at `/api/*` and the built app at `/` from the **same HTTPS address**, so no cross-site setup is needed.
+- Render provides HTTPS and redirects HTTP to it. The server adds HSTS on HTTPS requests, plus `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer` on every response.
+- The API key is set in Render's dashboard (`sync: false`), never in the image or the repo (NFR-04). The container runs as a non-root user.
+- CI builds the same image on every push and checks it serves both the app and `/api/health`.
+- Free-plan limit: the service sleeps after 15 minutes idle; the first visit after that takes about a minute.
+
 ## Allowed interactions (NFR-03, NFR-04)
 The browser talks **only** to the API Gateway. Only the backend calls the Claude API and the image provider. No key ever reaches the client.
 

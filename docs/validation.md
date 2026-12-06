@@ -33,13 +33,24 @@ Results are recorded against the thresholds in the Solution Design Report §4. *
 ## Non-functional checks
 | NFR | Check | Result |
 |---|---|---|
-| NFR-04 | No key in client code or API responses (`test_health_never_exposes_api_key`) | ✅ Health response has exactly 3 fields; frontend only calls `/api/*` |
+| NFR-04 | No key in client code or API responses (`test_health_never_exposes_api_key`) | ✅ Health response has exactly 4 fields (none secret); frontend only calls `/api/*`; key set in Render's dashboard, not in the image (`.dockerignore` excludes `.env`) |
 | NFR-06 | Label never says confirmed before Accept | ✅ API test + UI test `never shows "Confirmed by you" until the diner accepts` |
 | NFR-10 / NFR-13 | Origin tag shown; disclaimer is a separate block | ✅ UI tests check the AI label and that the description isn't inside the disclaimer; API test checks the disclaimer text never appears in the description |
 | NFR-11 / NFR-12 | Advisory only; diner can reject at any point | ✅ No order action exists; reject always available |
 | NFR-08 | 95th percentile response time ≤ 5 s | ✅ (typed, live) **20 uncached typed lookups with translation + photo + AI description: median 2.2 s, 95th percentile 4.5 s, max 4.6 s**, all with a photo and AI description; 2 shown without the translation because it was late (CL-21). Before CL-21: median 4.0 s, 2 of 10 over 5 s. Repeat lookups ~0 s (cached). Photo input adds the reading (median 1.8 s) inside the same 4.5 s budget; not re-timed live with photos |
-| NFR-01 | Photo not kept | ✅ Photo held in memory for one request only; never written to disk or logged (`main.identify_photo`, `vision.py`) |
+| NFR-01 | Photo and extracted text deleted within 24 h | ✅ Photo held in memory for one request only, never written to disk or logged. Menu text in the translation cache and all sessions deleted after 24 h by the retention job (`test_retention.py`: old vs. new entries, all targets purged, runs on its own schedule, starts with the server, run record has no content). Live: `/api/health` showed a run at startup with its cutoff |
+| NFR-02 | No personal data | ✅ No accounts or names; session id is random per lookup. Production server runs with no access log: a live production-mode run wrote no IP addresses to the log. Usage-cap IPs stay in memory for 10 minutes only (`test_forgets_visitors_after_the_window`) |
+| NFR-03 | HTTPS enforced | ✅ (headers) HSTS added on HTTPS requests (`test_hsts_on_https`; live behind a simulated proxy with `X-Forwarded-Proto: https`); HTTPS itself comes from Render. **To confirm on the deployed link** |
 | … | | |
+
+### Privacy / security checklist (A2 §8.5)
+| Check | Status |
+|---|---|
+| TLS enforced (NFR-03) | HSTS header ✅; Render serves HTTPS and redirects HTTP. Confirm on the live link |
+| No key in client-accessible code (NFR-04) | ✅ frontend calls only `/api/*`; key only in `backend/.env` locally and Render's dashboard in production |
+| Retention-deletion job runs on schedule (NFR-01) | ✅ every 10 min + at startup; last run shown at `/api/health` |
+| No IPs or input in logs (NFR-02) | ✅ access log off in production; the app logs no menu text |
+| Usage cap on the public link | ✅ 30 per visitor per 10 min; live check at cap 3 showed the wait message and kept the typed name |
 
 ## Exception paths
 | Scenario | Expected | Observed |

@@ -17,6 +17,7 @@ Venu is a mobile web app for diners facing unfamiliar, stylized, or foreign-lang
 - [Setup](#setup)
 - [Configuration](#configuration)
 - [Run](#run)
+- [Deploy](#deploy)
 - [Test](#test)
 - [Sample data](#sample-data)
 - [Known limitations](#known-limitations)
@@ -109,7 +110,11 @@ All settings live in `backend/.env` (template: [.env.example](.env.example)).
 | `VENU_MODEL` | Model for vision + descriptions | `claude-opus-5-5` |
 | `VENU_CONFIDENCE_THRESHOLD` | FR-05 gate | `0.70` |
 | `VENU_RETENTION_HOURS` | Raw input retention (NFR-01) | `24` |
-| `VENU_ALLOWED_ORIGIN` | Frontend URL allowed by CORS | `http://localhost:5173` |
+| `VENU_RETENTION_CHECK_MINUTES` | How often the deletion job runs (NFR-01) | `10` |
+| `VENU_RESPONSE_BUDGET_SECONDS` | Deadline for optional parts of a result (NFR-08) | `4.5` |
+| `VENU_RATE_LIMIT_PER_10_MIN` | Lookups per visitor per 10 minutes; `0` = off | `30` |
+| `VENU_FRONTEND_DIST` | Production: built app to serve next to the API | unset |
+| `VENU_ALLOWED_ORIGIN` | Frontend URL allowed by CORS (local dev) | `http://localhost:5173` |
 
 ## Run
 Use two terminals.
@@ -141,9 +146,26 @@ npm run dev
 | `Coq au vin` → **Not the right dish** | "Let's double-check", 2 tries left |
 | `moonlight dragon bowl` three times | Clarify (2 left) → clarify (1 left) → "Ask your server" |
 
+## Deploy
+Venu deploys as one Docker service on [Render](https://render.com) (free plan): the API and the phone app share one HTTPS address.
+
+1. In the [Claude Console](https://console.anthropic.com), set a monthly **spending limit** on the API key you'll use.
+2. Sign in to Render with GitHub and choose **New → Blueprint**, then pick this repository. Render reads [`render.yaml`](render.yaml).
+3. When asked, paste the API key as `ANTHROPIC_API_KEY`. It stays in Render's dashboard, never in the repo or image.
+4. Wait for the build (a few minutes), then open the `https://venu-….onrender.com` link on your phone.
+
+**Run the production setup locally without Docker:**
+```bash
+cd frontend && npm run build && cd ../backend
+VENU_FRONTEND_DIST="$PWD/../frontend/dist" .venv/bin/uvicorn app.main:app --port 8000 --no-access-log
+# open http://localhost:8000
+```
+
+The free plan sleeps after 15 minutes without visitors; the first visit after that takes about a minute.
+
 ## Test
 ```bash
-cd backend && source .venv/bin/activate && pytest     # 147 tests, no API or network calls
+cd backend && source .venv/bin/activate && pytest     # 162 tests, no API or network calls
 cd frontend && npm test                               # 18 tests
 ```
 
