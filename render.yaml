@@ -1,0 +1,21 @@
+# Render Blueprint: one free web service built from the Dockerfile.
+# In Render: New → Blueprint → pick this repo. Render asks for ANTHROPIC_API_KEY
+# (sync: false = typed into Render's dashboard, never stored in this file).
+services:
+  - type: web
+    name: venu
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: VENU_MODEL
+        value: claude-opus-5-5
+      - key: VENU_RETENTION_HOURS
+        value: "24"
+      - key: VENU_RATE_LIMIT_PER_10_MIN
+        value: "30"

@@ -1,0 +1,13 @@
+# Keep secrets, private notes, and bulky files out of the image build
+**/.env
+**/.env.*
+course-notes/
+discovery-raw/
+**/node_modules/
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+frontend/dist/
+docs/
+data/test-sets/
+.git/

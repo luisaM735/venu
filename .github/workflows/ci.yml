@@ -32,3 +32,16 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+
+  docker-build:
+    # Builds the same image Render deploys, then checks it serves the app and the API.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t venu .
+      - run: |
+          docker run -d --name venu -p 8000:8000 venu
+          for i in $(seq 1 20); do curl -fs http://localhost:8000/api/health && break; sleep 1; done
+          curl -fs http://localhost:8000/api/health | grep '"status":"ok"'
+          curl -fs http://localhost:8000/ | grep -i '<div id="root"'
+          docker logs venu
