@@ -48,3 +48,5 @@ jobs:
             echo "::error title=Container did not serve the app::$(docker logs venu 2>&1 | tail -5 | tr '\n' ' ')"
             exit 1
           fi
+          # The syllable dictionary must be in the image, not downloaded at runtime
+          docker exec venu python -c "import nltk; nltk.data.find('corpora/cmudict')"

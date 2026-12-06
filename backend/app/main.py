@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import __version__
 from .config import get_settings
-from .descriptions import ClaudeDescriber, DescriptionError, DescriptionService, stored_description
+from .descriptions import ClaudeDescriber, DescriptionError, DescriptionService, reading_grade, stored_description
 from .images import ImageService, WikimediaImageProvider
 from .knowledge_base import Dish, identify
 from .ratelimit import RateLimiter
@@ -55,7 +55,14 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Start the retention job with the server; stop it on shutdown (NFR-01)."""
+    """Warm up, then start the retention job with the server; stop it on shutdown (NFR-01).
+
+    Warm-up builds the shared services and loads the syllable dictionary once, before the server
+    takes requests, so the first diner doesn't wait for it (it took 10+ s on the hosting CPU)."""
+    get_translation_service()
+    get_image_service()
+    get_description_service()
+    reading_grade("Warm up the syllable dictionary.", "en")
     job = get_retention_job()
     job.start()
     yield

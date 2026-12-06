@@ -228,3 +228,12 @@ def test_slow_description_falls_back_then_is_cached(monkeypatch):
 
     time.sleep(0.4)  # the late description finished in the background
     assert lookup("Pad Thai")["description"]["origin"] == "ai_generated"
+
+
+def test_grade_failure_never_breaks_a_description(monkeypatch):
+    import app.descriptions as d
+
+    def boom(_text):
+        raise LookupError("cmudict missing")
+    monkeypatch.setattr(d.textstat, "flesch_kincaid_grade", boom)
+    assert reading_grade("Plain words here.", "en") is None

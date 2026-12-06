@@ -16,6 +16,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 COPY backend/requirements.txt backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt
+# Reading-grade syllable counts need NLTK's CMU dictionary. Download it once here, so the
+# running server never downloads anything (it otherwise fetches it on the first lookup).
+ENV NLTK_DATA=/usr/local/share/nltk_data
+RUN python -m nltk.downloader -d /usr/local/share/nltk_data cmudict
 COPY backend/app backend/app
 COPY data/dishes.json data/dishes.json
 COPY --from=frontend /build/dist frontend/dist

@@ -81,10 +81,15 @@ class Describer(Protocol):
 
 
 def reading_grade(text: str, language: str) -> float | None:
-    """Flesch-Kincaid grade level; only meaningful for English."""
+    """Flesch-Kincaid grade level; only meaningful for English. textstat counts syllables with
+    NLTK's CMU dictionary, which the Docker image includes; if it's missing or anything else
+    goes wrong, the description is still shown, just without a grade."""
     if language != "en" or not text.strip():
         return None
-    return round(textstat.flesch_kincaid_grade(text), 1)
+    try:
+        return round(textstat.flesch_kincaid_grade(text), 1)
+    except Exception:
+        return None
 
 
 def clean(text: str) -> str:
