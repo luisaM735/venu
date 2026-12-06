@@ -16,5 +16,6 @@ def test_health_returns_ok():
 def test_health_never_exposes_api_key():
     """NFR-04: the key must never appear in any client-facing response."""
     body = client.get("/api/health").json()
-    assert set(body) == {"status", "version", "ai_configured"}
+    assert set(body) == {"status", "version", "ai_configured", "retention"}
     assert isinstance(body["ai_configured"], bool)
+    assert set(body["retention"]) == {"window_hours", "interval_minutes", "runs_recorded", "last_run"}

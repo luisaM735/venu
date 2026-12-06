@@ -5,12 +5,15 @@ diner's language (FR-03; report §7.5, §7.4).
 - Returns the detected source language, the translation, and a quality rating.
 - Provider down → use a translation cached earlier in this server's life (the
   "offline pack"); none cached → pass the text on untranslated and flag it.
+- The cache holds menu text the diner typed or photographed, so the retention job
+  deletes entries older than the retention window (NFR-01).
 
 Only the backend calls Claude (NFR-04). Dish names only — no personal data.
 """
 
 import json
 import threading
+import time
 from collections import OrderedDict
 from dataclasses import dataclass
 from typing import Literal, Protocol
@@ -135,6 +138,7 @@ class TranslationService:
     def __init__(self, translator: Translator | None, cache_size: int = 500) -> None:
         self._translator = translator
         self._cache: OrderedDict[tuple[str, str], Translation] = OrderedDict()
+        self._stored_at: dict[tuple[str, str], float] = {}
         self._cache_size = cache_size
         self._lock = threading.Lock()
 
@@ -163,10 +167,26 @@ class TranslationService:
             with self._lock:
                 # Stored as "cached" so a later hit is labeled as coming from the cache.
                 self._cache[key] = Translation(**{**result.__dict__, "status": "cached"}) if result.translated else result
+                self._stored_at[key] = time.time()
                 while len(self._cache) > self._cache_size:
-                    self._cache.popitem(last=False)
+                    old_key, _ = self._cache.popitem(last=False)
+                    self._stored_at.pop(old_key, None)
         return result
+
+    def purge(self, older_than: float) -> int:
+        """Delete cached translations stored before `older_than` (a Unix time). Returns how many."""
+        with self._lock:
+            old = [k for k, t in self._stored_at.items() if t < older_than]
+            for k in old:
+                self._cache.pop(k, None)
+                del self._stored_at[k]
+            return len(old)
+
+    def __len__(self) -> int:
+        with self._lock:
+            return len(self._cache)
 
     def clear(self) -> None:
         with self._lock:
             self._cache.clear()
+            self._stored_at.clear()
