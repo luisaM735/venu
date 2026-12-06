@@ -9,7 +9,8 @@ services:
     region: oregon
     branch: main
     healthCheckPath: /api/health
-    autoDeploy: true
+    # Deploy a new commit only after its GitHub CI checks pass (tests + Docker image check).
+    autoDeployTrigger: checksPass
     envVars:
       - key: ANTHROPIC_API_KEY
         sync: false

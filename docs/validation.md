@@ -40,17 +40,18 @@ Results are recorded against the thresholds in the Solution Design Report §4. *
 | NFR-08 | 95th percentile response time ≤ 5 s | ✅ (typed, live) **20 uncached typed lookups with translation + photo + AI description: median 2.2 s, 95th percentile 4.5 s, max 4.6 s**, all with a photo and AI description; 2 shown without the translation because it was late (CL-21). Before CL-21: median 4.0 s, 2 of 10 over 5 s. Repeat lookups ~0 s (cached). Photo input adds the reading (median 1.8 s) inside the same 4.5 s budget; not re-timed live with photos |
 | NFR-01 | Photo and extracted text deleted within 24 h | ✅ Photo held in memory for one request only, never written to disk or logged. Menu text in the translation cache and all sessions deleted after 24 h by the retention job (`test_retention.py`: old vs. new entries, all targets purged, runs on its own schedule, starts with the server, run record has no content). Live: `/api/health` showed a run at startup with its cutoff |
 | NFR-02 | No personal data | ✅ No accounts or names; session id is random per lookup. Production server runs with no access log: a live production-mode run wrote no IP addresses to the log. Usage-cap IPs stay in memory for 10 minutes only (`test_forgets_visitors_after_the_window`) |
-| NFR-03 | HTTPS enforced | ✅ (headers) HSTS added on HTTPS requests (`test_hsts_on_https`; live behind a simulated proxy with `X-Forwarded-Proto: https`); HTTPS itself comes from Render. **To confirm on the deployed link** |
+| NFR-03 | HTTPS enforced | ✅ Live (https://venu-qgim.onrender.com, 2026-12-06): TLS 1.3, valid certificate; `http://` → 301 to `https://`; `Strict-Transport-Security: max-age=31536000`, `nosniff`, `no-referrer` on responses (`test_hsts_on_https` covers the header) |
 | … | | |
 
 ### Privacy / security checklist (A2 §8.5)
 | Check | Status |
 |---|---|
-| TLS enforced (NFR-03) | HSTS header ✅; Render serves HTTPS and redirects HTTP. Confirm on the live link |
+| TLS enforced (NFR-03) | ✅ confirmed on the live link: TLS 1.3, HTTP → HTTPS redirect, HSTS |
 | No key in client-accessible code (NFR-04) | ✅ frontend calls only `/api/*`; key only in `backend/.env` locally and Render's dashboard in production |
 | Retention-deletion job runs on schedule (NFR-01) | ✅ every 10 min + at startup; last run shown at `/api/health` |
 | No IPs or input in logs (NFR-02) | ✅ access log off in production; the app logs no menu text |
 | Usage cap on the public link | ✅ 30 per visitor per 10 min; live check at cap 3 showed the wait message and kept the typed name |
+| No runtime downloads | ✅ the syllable dictionary is built into the image; CI checks it's there |
 
 ## Exception paths
 | Scenario | Expected | Observed |
@@ -87,6 +88,14 @@ A menu-style photo was drawn in the page and passed to the photo input (the syst
 | Browser console | No errors | — |
 
 Unit/API tests cover the fallbacks without the real API: cached translation during an outage, untranslated + flagged when nothing is cached, no key configured, and matching on the translation when it matches better (`test_translation.py`, 16 tests).
+
+### Deployed walkthrough (2026-12-06, https://venu-qgim.onrender.com, 375×812)
+| Step | Observed | Screenshot |
+|---|---|---|
+| First deploy: first lookup after start (`Pad Thai`) | Took **over 14 s** and showed the stored description: textstat downloaded NLTK's syllable dictionary during that request | — |
+| Fix: dictionary built into the image, services warmed up at startup, grade failure can't break a description | Redeployed (`f5f4d7c`) | — |
+| First 5 lookups after the new server started | **2.75 s** (first), 4.72, 1.81, 2.10, 2.16 s; all with photo + AI description; 1 translation late → shown as written | — |
+| Type `Pho bo tai` | Phở, 95%, photo with credit, AI description; translation came back late, so "couldn't translate the menu name right now" (CL-21 fallback working live) | `images/deployed-1-live-result.jpg` |
 
 ### Slice 6 walkthrough (2026-12-05, 375×812, real Claude + Wikimedia APIs)
 | Step | Observed | Screenshot |

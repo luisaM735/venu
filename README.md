@@ -2,6 +2,8 @@
 
 **Point your phone at a dish name you don't recognize and get a real photo, a plain-language description, and an honest label saying how sure the app is.**
 
+**Live demo:** https://venu-qgim.onrender.com (free hosting: after 15 idle minutes the first visit takes about a minute to wake up)
+
 Venu is a mobile web app for diners facing unfamiliar, stylized, or foreign-language menu items. It reads the dish name from a photo (or typed text), translates it if needed, matches it against a dish knowledge base, and returns a reviewable result. When it isn't confident, it asks the diner to clarify instead of guessing. After two failed tries, it suggests asking the restaurant staff.
 
 > **Status:** 🚧 In development — CEN 4010 Final Project (Fall 2026). Sections marked *TBD* are filled in as each prototype slice lands.
