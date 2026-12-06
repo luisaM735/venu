@@ -50,16 +50,12 @@ photo / typed name → read text → translate (if needed) → match dish → co
 | Diner rejects result → retry | ✅ Slice 1 | ✅ |
 | Unresolvable dish → fallback to staff | ✅ Slice 1 | ✅ Slice 2 |
 
-> **Current limits:** 51-dish knowledge base with fuzzy matching (slice 3); the menu name is translated into the diner's language (slice 4). Dish photos come from Wikimedia Commons with author and license shown (slice 5); 1 of 51 dishes has no freely licensed photo. AI descriptions are written from each dish's Wikipedia article in the diner's language (slice 6); the disclaimer and app labels are English only.
-
 <p align="center">
   <img src="docs/images/slice2-2-photo-result.jpg" width="200" alt="Result from a menu photo">
   <img src="docs/images/slice2-3-unreadable-photo.jpg" width="200" alt="Unreadable photo: retake or type">
   <img src="docs/images/slice1-3-clarify-after-reject.jpg" width="200" alt="Clarification after reject">
   <img src="docs/images/slice1-4-fallback.jpg" width="200" alt="Fallback to staff">
 </p>
-
-**Out of scope:** multiple dishes per photo, allergen checking, placing orders (Venu is advisory only).
 
 ## Architecture
 Venu follows the course's **Document Intelligence Agentic AI Pipeline**, with a **Policy Engine** (the confidence gate) borrowed from the Decision Intelligence pipeline.
