@@ -42,6 +42,9 @@ jobs:
       - run: |
           docker run -d --name venu -p 8000:8000 venu
           for i in $(seq 1 20); do curl -fs http://localhost:8000/api/health && break; sleep 1; done
-          curl -fs http://localhost:8000/api/health | grep '"status":"ok"'
-          curl -fs http://localhost:8000/ | grep -i '<div id="root"'
-          docker logs venu
+          if ! curl -fs http://localhost:8000/api/health | grep '"status":"ok"' \
+             || ! curl -fs http://localhost:8000/ | grep -qi '<div id="root"'; then
+            docker logs venu
+            echo "::error title=Container did not serve the app::$(docker logs venu 2>&1 | tail -5 | tr '\n' ' ')"
+            exit 1
+          fi
