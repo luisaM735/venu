@@ -6,8 +6,6 @@
 
 Venu is a mobile web app for diners facing unfamiliar, stylized, or foreign-language menu items. It reads the dish name from a photo (or typed text), translates it if needed, matches it against a dish knowledge base, and returns a reviewable result. When it isn't confident, it asks the diner to clarify instead of guessing. After two failed tries, it suggests asking the restaurant staff.
 
-> **Status:** 🚧 In development — CEN 4010 Final Project (Fall 2026). Sections marked *TBD* are filled in as each prototype slice lands.
-
 ---
 
 ## Table of contents
@@ -24,7 +22,6 @@ Venu is a mobile web app for diners facing unfamiliar, stylized, or foreign-lang
 - [Sample data](#sample-data)
 - [Known limitations](#known-limitations)
 - [Project documentation](#project-documentation)
-- [AI assistance](#ai-assistance)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -198,7 +195,6 @@ Validation results against the requirement thresholds are in [docs/validation.md
 - Image sources and licenses are listed alongside each test set.
 
 ## Known limitations
-*TBD — filled in from validation evidence.* Planned to be documented here:
 - Handwritten and non-Latin reading is a *Should* requirement and is measured separately.
 - The "read quality" part of the confidence score is the AI model's own judgment (weighted 30%).
 - Descriptions and photos are of the *typical* dish, not the specific restaurant's recipe.
@@ -208,13 +204,8 @@ Validation results against the requirement thresholds are in [docs/validation.md
 | Document | Contents |
 |---|---|
 | [docs/architecture.md](docs/architecture.md) | Components, interfaces, confidence formula |
-| [docs/decisions.md](docs/decisions.md) | Change log: what changed since Assignment 2 and why |
 | [docs/validation.md](docs/validation.md) | Test sets, results vs. thresholds, exception paths |
-| [docs/ai-assistance-log.md](docs/ai-assistance-log.md) | How AI tools were used, and what was accepted, revised, or rejected |
-| [docs/discovery-summary.md](docs/discovery-summary.md) | Anonymized user discovery results |
 
-## AI assistance
-AI tools helped with planning, code, tests, and documentation. Every suggestion was reviewed before use. Changes to the confidence threshold, key handling, data retention, and the AI-vs-sourced labeling always get human review. The full record is in [docs/ai-assistance-log.md](docs/ai-assistance-log.md).
 
 ## Contributing
 See [CONTRIBUTING.md](CONTRIBUTING.md).
